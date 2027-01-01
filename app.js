@@ -346,95 +346,24 @@ $("#progress-form").addEventListener("submit",event=>{
  if(saved){$("#weight").value="";$("#waist").value="";$("#week").value=Math.min(12,week+1);$("#checkin-date").value=todayKey();}
 });
 
-/* Workout session and rest timers: timestamp-based so background suspension does not lose time. */
-const TIMER_STORAGE_KEY="westethics-timers-v2";
-function readTimerState(){
- try{return JSON.parse(localStorage.getItem(TIMER_STORAGE_KEY)||"{}");}catch{return {};}
-}
-let timerState=readTimerState();
-let workoutElapsed=Math.max(0,Number(timerState.workoutElapsed)||0);
-let workoutStart=Number(timerState.workoutStart)||0;
-let workoutIsPaused=!!timerState.workoutIsPaused;
-let workoutFinished=!!timerState.workoutFinished;
-let restEndAt=Number(timerState.restEndAt)||0;
-let restLeft=Math.max(0,Number(timerState.restLeft)||120);
-let workoutTick=null,restTick=null;
-function persistTimers(){
- timerState={workoutElapsed,workoutStart,workoutIsPaused,workoutFinished,restEndAt,restLeft};
- try{localStorage.setItem(TIMER_STORAGE_KEY,JSON.stringify(timerState));}catch(error){console.warn("Could not save timer state",error);}
-}
+/* Independent timestamp-based workout and rest timers for each training day. */
+const DAY_TIMER_STORAGE_KEY="westethics-day-timers-v1";
+const DAY_TIMER_IDS=["monday","wednesday","friday"];
+function freshDayTimer(){return {workoutElapsed:0,workoutStart:0,workoutIsPaused:false,workoutFinished:false,restEndAt:0,restLeft:120};}
+function readDayTimers(){try{return JSON.parse(localStorage.getItem(DAY_TIMER_STORAGE_KEY)||"{}");}catch{return {};}}
+const dayTimers=readDayTimers();
+DAY_TIMER_IDS.forEach(day=>{dayTimers[day]={...freshDayTimer(),...(dayTimers[day]||{})};});
+function persistDayTimers(){try{localStorage.setItem(DAY_TIMER_STORAGE_KEY,JSON.stringify(dayTimers));}catch(error){console.warn("Could not save day timers",error);}}
 const timerFormat=n=>String(Math.floor(Math.max(0,n)/60)).padStart(2,"0")+":"+String(Math.max(0,n)%60).padStart(2,"0");
-function currentWorkoutElapsed(){
- return workoutElapsed+(workoutStart&&!workoutIsPaused?Math.max(0,Math.floor((Date.now()-workoutStart)/1000)):0);
-}
-function updateWorkoutClock(){
- $("#session-elapsed").textContent=timerFormat(currentWorkoutElapsed());
-}
-function updateRestClock(){
- restLeft=restEndAt?Math.max(0,Math.ceil((restEndAt-Date.now())/1000)):restLeft;
- if(restEndAt&&restLeft===0){
-  restEndAt=0;clearInterval(restTick);restTick=null;persistTimers();
-  $("#rest-countdown").textContent="00:00";
-  $("#rest-countdown").classList.add("timer-complete");
-  if(navigator.vibrate)navigator.vibrate([200,100,200]);
-  return;
- }
- $("#rest-countdown").textContent=timerFormat(restLeft);
-}
-function syncTimerUI(){
- updateWorkoutClock();
- if(workoutFinished){
-  $("#session-status").textContent="COMPLETED";$("#session-start").disabled=false;$("#session-pause").disabled=true;$("#session-finish").disabled=true;$("#session-pause").textContent="PAUSE";
- }else if(workoutStart&&!workoutIsPaused){
-  $("#session-status").textContent="IN PROGRESS";$("#session-start").disabled=true;$("#session-pause").disabled=false;$("#session-finish").disabled=false;$("#session-pause").textContent="PAUSE";
- }else if(workoutIsPaused){
-  $("#session-status").textContent="PAUSED";$("#session-start").disabled=true;$("#session-pause").disabled=false;$("#session-finish").disabled=false;$("#session-pause").textContent="RESUME";
- }else{
-  $("#session-status").textContent="NOT STARTED";$("#session-start").disabled=false;$("#session-pause").disabled=true;$("#session-finish").disabled=true;$("#session-pause").textContent="PAUSE";
- }
- updateRestClock();
-}
-function beginWorkout(){
- if(workoutFinished){workoutElapsed=0;workoutFinished=false;}
- if(workoutStart&&!workoutIsPaused)return;
- workoutStart=Date.now();workoutIsPaused=false;persistTimers();syncTimerUI();
- if(workoutTick)clearInterval(workoutTick);
- workoutTick=setInterval(updateWorkoutClock,500);
-}
-$("#session-start").addEventListener("click",beginWorkout);
-$("#session-pause").addEventListener("click",()=>{
- if(workoutIsPaused){beginWorkout();return;}
- if(!workoutStart)return;
- workoutElapsed=currentWorkoutElapsed();workoutStart=0;workoutIsPaused=true;persistTimers();
- if(workoutTick)clearInterval(workoutTick);workoutTick=null;syncTimerUI();
-});
-$("#session-finish").addEventListener("click",()=>{
- if(workoutStart&&!workoutIsPaused)workoutElapsed=currentWorkoutElapsed();
- workoutStart=0;workoutIsPaused=false;workoutFinished=true;persistTimers();
- if(workoutTick)clearInterval(workoutTick);workoutTick=null;syncTimerUI();
-});
-function startRestTimer(seconds){
- restLeft=Math.max(1,Math.floor(seconds));restEndAt=Date.now()+restLeft*1000;
- $("#rest-countdown").classList.remove("timer-complete");persistTimers();updateRestClock();
- if(restTick)clearInterval(restTick);
- restTick=setInterval(updateRestClock,250);
-}
-$$(".rest-start").forEach(button=>button.addEventListener("click",()=>startRestTimer(Number(button.dataset.seconds))));
-$("#rest-stop").addEventListener("click",()=>{
- if(restTick)clearInterval(restTick);restTick=null;restEndAt=0;restLeft=0;
- $("#rest-countdown").classList.remove("timer-complete");persistTimers();updateRestClock();
-});
-function resumeTimerUpdates(){
- syncTimerUI();
- if(workoutStart&&!workoutIsPaused&&!workoutFinished&&!workoutTick)workoutTick=setInterval(updateWorkoutClock,500);
- if(restEndAt&&!restTick)restTick=setInterval(updateRestClock,250);
-}
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)resumeTimerUpdates();});
-window.addEventListener("pageshow",resumeTimerUpdates);
-window.addEventListener("focus",resumeTimerUpdates);
-resumeTimerUpdates();
-function updateTrainingStats(){const entries=state.workouts.filter(w=>w.date===todayKey()),names=new Set(entries.map(w=>w.exercise)),sets=entries.flatMap(w=>w.sets||[]),volume=sets.reduce((sum,s)=>sum+(Number(s.weight)||0)*(Number(s.reps)||0),0);$("#session-exercise-count").textContent=names.size;$("#session-set-count").textContent=sets.length;$("#session-volume").textContent=Math.round(volume).toLocaleString()+" kg";}
-updateTrainingStats();
+function dayElapsed(t){return Math.max(0,Number(t.workoutElapsed)||0)+(t.workoutStart&&!t.workoutIsPaused?Math.max(0,Math.floor((Date.now()-t.workoutStart)/1000)):0);}
+function syncDayTimer(day){const t=dayTimers[day],root=document.querySelector('[data-day-timer="'+day+'"]');if(!root)return;root.querySelector(".day-session-elapsed").textContent=timerFormat(dayElapsed(t));const status=root.querySelector(".day-session-status"),start=root.querySelector(".day-session-start"),pause=root.querySelector(".day-session-pause"),finish=root.querySelector(".day-session-finish");if(t.workoutFinished){status.textContent="COMPLETED";start.disabled=false;pause.disabled=true;finish.disabled=true;pause.textContent="PAUSE";}else if(t.workoutStart&&!t.workoutIsPaused){status.textContent="IN PROGRESS";start.disabled=true;pause.disabled=false;finish.disabled=false;pause.textContent="PAUSE";}else if(t.workoutIsPaused){status.textContent="PAUSED";start.disabled=true;pause.disabled=false;finish.disabled=false;pause.textContent="RESUME";}else{status.textContent="NOT STARTED";start.disabled=false;pause.disabled=true;finish.disabled=true;pause.textContent="PAUSE";}const countdown=root.querySelector(".day-rest-countdown");if(t.restEndAt){t.restLeft=Math.max(0,Math.ceil((t.restEndAt-Date.now())/1000));if(t.restLeft===0){t.restEndAt=0;countdown.classList.add("timer-complete");persistDayTimers();if(navigator.vibrate)navigator.vibrate([150,80,150]);}}countdown.textContent=timerFormat(t.restLeft);if(!t.restEndAt)countdown.classList.toggle("timer-complete",t.restLeft===0);}
+function updateAllDayTimers(){DAY_TIMER_IDS.forEach(syncDayTimer);}
+DAY_TIMER_IDS.forEach(day=>{const root=document.querySelector('[data-day-timer="'+day+'"]'),t=dayTimers[day];if(!root)return;root.querySelector(".day-session-start").addEventListener("click",()=>{if(t.workoutFinished){t.workoutElapsed=0;t.workoutFinished=false;}if(t.workoutStart&&!t.workoutIsPaused)return;t.workoutStart=Date.now();t.workoutIsPaused=false;persistDayTimers();syncDayTimer(day);});root.querySelector(".day-session-pause").addEventListener("click",()=>{if(t.workoutIsPaused){t.workoutStart=Date.now();t.workoutIsPaused=false;}else if(t.workoutStart){t.workoutElapsed=dayElapsed(t);t.workoutStart=0;t.workoutIsPaused=true;}persistDayTimers();syncDayTimer(day);});root.querySelector(".day-session-finish").addEventListener("click",()=>{if(t.workoutStart&&!t.workoutIsPaused)t.workoutElapsed=dayElapsed(t);t.workoutStart=0;t.workoutIsPaused=false;t.workoutFinished=true;persistDayTimers();syncDayTimer(day);});root.querySelectorAll(".day-rest-start").forEach(button=>button.addEventListener("click",()=>{t.restLeft=Math.max(1,Math.floor(Number(button.dataset.seconds)||60));t.restEndAt=Date.now()+t.restLeft*1000;persistDayTimers();syncDayTimer(day);}));root.querySelector(".day-rest-stop").addEventListener("click",()=>{t.restEndAt=0;t.restLeft=0;persistDayTimers();syncDayTimer(day);});});
+persistDayTimers();updateAllDayTimers();
+let dayTimerTick=setInterval(updateAllDayTimers,250);
+function resumeDayTimers(){updateAllDayTimers();if(!dayTimerTick)dayTimerTick=setInterval(updateAllDayTimers,250);}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)resumeDayTimers();else{clearInterval(dayTimerTick);dayTimerTick=null;}});
+window.addEventListener("pageshow",resumeDayTimers);window.addEventListener("focus",resumeDayTimers);
 
 // Exercise logging and evidence-informed double progression.
 const EXERCISES = [
