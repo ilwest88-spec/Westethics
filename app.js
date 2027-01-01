@@ -42,9 +42,6 @@ function renderChecks(){const checks=state.checks[todayKey()]||{};$$("[data-chec
 $("[data-check]").forEach(input=>input.addEventListener("change",()=>{state.checks[todayKey()]={...(state.checks[todayKey()]||{}),[input.dataset.check]:input.checked};if(saveState())renderChecks();else $("#check-count").textContent="NOT SAVED";}));
 function renderSettings(){
  const s=state.settings||defaultState.settings;
- $("#setting-start-weight").value=s.startWeight;$("#setting-waist").value=s.waist;
- $("#setting-calories").value=s.calories;$("#setting-protein").value=s.protein;
- $("#setting-carbs").value=s.carbs;$("#setting-fat").value=s.fat;
  $("#dash-start-weight").innerHTML=Number(s.startWeight).toFixed(1)+' <small>kg</small>';
  $("#dash-waist").innerHTML=Number(s.waist).toFixed(1)+' <small>cm</small>';
  $("#dash-calories").textContent=Number(s.calories).toLocaleString();
@@ -52,21 +49,32 @@ function renderSettings(){
  $("#macro-calories").textContent=Number(s.calories).toLocaleString();
  $("#macro-protein").textContent=Number(s.protein)+'g';$("#macro-carbs").textContent=Number(s.carbs)+'g';$("#macro-fat").textContent=Number(s.fat)+'g';
 }
-$("#open-settings").addEventListener("click",()=>{$("#settings-message").textContent="";renderSettings();$("#settings-modal").showModal();$("#setting-start-weight").focus();});
-$("#close-settings").addEventListener("click",()=>$("#settings-modal").close());
-$("#settings-modal").addEventListener("click",event=>{if(event.target===$("#settings-modal"))$("#settings-modal").close();});
-$("#settings-form").addEventListener("submit",event=>{
- event.preventDefault();
- const fields={startWeight:[30,300],waist:[40,200],calories:[500,10000],protein:[0,1000],carbs:[0,1000],fat:[0,1000]},next={};
- for(const [key,[min,max]] of Object.entries(fields)){
-  const value=Number($("#setting-"+key).value);
-  if(!Number.isFinite(value)||value<min||value>max){$("#settings-message").textContent="Please enter valid values for every field.";return;}
-  next[key]=value;
- }
- const previous=state.settings;state.settings=next;
- if(saveState()){$("#settings-message").textContent="Changes saved.";renderSettings();setTimeout(()=>$("#settings-modal").close(),450);}
- else{state.settings=previous;$("#settings-message").textContent="Unable to save. Check browser storage settings.";}
-});
+const settingLimits={startWeight:[30,300,0.1],waist:[40,200,0.5],calories:[500,10000,1],protein:[0,1000,1],carbs:[0,1000,1],fat:[0,1000,1]};
+function startInlineSettingEdit(display){
+ if(display.querySelector("input"))return;
+ const key=display.dataset.editSetting,[min,max,step]=settingLimits[key],old=state.settings[key];
+ const input=document.createElement("input");input.type="number";input.min=min;input.max=max;input.step=step;input.value=old;input.className="inline-setting-input";input.setAttribute("aria-label","Edit "+key);
+ display.replaceChildren(input);input.focus();input.select();
+ let finished=false;
+ const finish=save=>{
+  if(finished)return;finished=true;
+  const value=Number(input.value);
+  if(save&&input.value.trim()!==""&&Number.isFinite(value)&&value>=min&&value<=max){
+   const previous=state.settings[key];state.settings[key]=value;
+   if(!saveState())state.settings[key]=previous;
+  }
+  renderSettings();
+ };
+ input.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();finish(true);}if(event.key==="Escape"){event.preventDefault();finish(false);}});
+ input.addEventListener("blur",()=>finish(true));
+}
+function bindInlineSettings(){
+ $$("[data-edit-setting]").forEach(display=>{
+  display.addEventListener("click",()=>startInlineSettingEdit(display));
+  display.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();startInlineSettingEdit(display);}});
+ });
+}
+bindInlineSettings();
 function renderNutrition(){const data=state.nutrition[todayKey()]||{};["calories","protein","carbs","fat"].forEach(key=>$("#"+key).value=data[key]??"");}
 $("#nutrition-form").addEventListener("submit",event=>{
  event.preventDefault();
