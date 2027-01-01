@@ -21,8 +21,26 @@ function announceStorageFailure(target){
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 $("#today-date").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"});
-function showTab(name){$$(".tab").forEach(button=>button.classList.toggle("active",button.dataset.tab===name));$$(".view").forEach(view=>view.classList.toggle("active",view.id===name));}
-$$(".tab").forEach(button=>button.addEventListener("click",()=>showTab(button.dataset.tab)));
+function showTab(name){
+ $(".tab").forEach(button=>{
+  const selected=button.dataset.tab===name;
+  button.classList.toggle("active",selected);
+  button.setAttribute("aria-selected",String(selected));
+  button.tabIndex=selected?0:-1;
+ });
+ $(".view").forEach(view=>view.classList.toggle("active",view.id===name));
+}
+$(".tab").forEach((button,index,buttons)=>{
+ button.addEventListener("click",()=>showTab(button.dataset.tab));
+ button.addEventListener("keydown",event=>{
+  if(!["ArrowLeft","ArrowRight","Home","End"].includes(event.key))return;
+  event.preventDefault();
+  const next=event.key==="Home"?0:event.key==="End"?buttons.length-1:(index+(event.key==="ArrowRight"?1:-1)+buttons.length)%buttons.length;
+  showTab(buttons[next].dataset.tab);buttons[next].focus();
+ });
+});
+$(".tab.active").tabIndex=0;
+$(".tab:not(.active)").forEach(button=>button.tabIndex=-1);
 function renderChecks(){const checks=state.checks[todayKey()]||{};$$("[data-check]").forEach(input=>input.checked=!!checks[input.dataset.check]);const count=Object.values(checks).filter(Boolean).length;$("#check-count").textContent=count+" / 5";}
 $$("[data-check]").forEach(input=>input.addEventListener("change",()=>{state.checks[todayKey()]={...(state.checks[todayKey()]||{}),[input.dataset.check]:input.checked};saveState();renderChecks()}));
 function renderNutrition(){const data=state.nutrition[todayKey()]||{};["calories","protein","carbs","fat"].forEach(key=>$("#"+key).value=data[key]??"");}
