@@ -232,3 +232,16 @@ button,input,select,textarea{font:inherit;max-width:100%}
 .meal-add-btn:hover,.meal-add-btn:focus-visible{background:#282113;border-color:var(--gold2)}
 .meal-card li{line-height:1.7}
 @media(max-width:420px){.meal-add-btn{margin-left:0;margin-top:5px}}
+
+
+/* Weekly progress photo gallery */
+.progress-photo-form{margin-top:16px}
+.photo-file-label input{display:block;width:100%;margin-top:8px}
+.progress-photo-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.progress-photo-card{min-width:0;border:1px solid var(--line,#302b20);background:#090909}
+.progress-photo-card img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:#111}
+.progress-photo-info{display:flex;flex-direction:column;gap:6px;padding:10px}
+.progress-photo-info strong{color:var(--gold2);font-size:11px;letter-spacing:1px}
+.progress-photo-info span{font-size:12px;color:#aaa}
+.progress-photo-delete{font-size:10px;padding:8px 6px}
+@media(max-width:600px){.progress-photo-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.progress-photo-info{padding:8px}}
