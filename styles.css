@@ -147,5 +147,5 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .brand-mark svg{display:block;width:100%;height:100%;overflow:visible}
 
 /* Official WESTETHICS header lockup */
-.brand-logo{display:block;width:220px;height:auto;max-height:68px;object-fit:contain;object-position:left center}
+.brand-logo{display:block;width:220px;height:auto;max-height:68px;object-fit:contain;object-position:left center;background:transparent}
 @media(max-width:420px){.brand-logo{width:184px;max-height:58px}}
