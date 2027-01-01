@@ -157,7 +157,10 @@ async function searchFoodDatabase(){
    page_size:"30",
    fields:"code,product_name,brands,quantity,nutriments"
   });
-  const response=await fetch("https://world.openfoodfacts.org/api/v2/search?"+params.toString(),{
+  // Open Food Facts v2 search does not support free-text search_terms.
+  // Use its legacy full-text endpoint for keyword searches.
+  params.set("json","1");
+  const response=await fetch("https://world.openfoodfacts.org/cgi/search.pl?"+params.toString(),{
    method:"GET",
    headers:{"Accept":"application/json"}
   });
