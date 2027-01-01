@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=food-diary-1">
-  <script src="app.js?v=food-diary-1" defer></script>
+  <link rel="stylesheet" href="styles.css?v=auto-food-2">
+  <script src="app.js?v=auto-food-2" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -81,11 +81,10 @@
         <div class="panel-head"><div><p class="eyebrow">FOOD DIARY</p><h3>Add what you ate</h3></div><span class="small-muted">Daily totals update automatically</span></div>
         <form id="food-form" class="food-form">
           <label>Food / meal<input type="text" id="food-name" maxlength="80" placeholder="e.g. Chicken breast" required></label>
-          <label>Amount / serving<input type="text" id="food-amount" maxlength="40" placeholder="e.g. 180 g cooked" required></label>
-          <label>Calories (kcal)<input type="number" id="food-calories" min="0" max="10000" step="1" placeholder="e.g. 297" required></label>
-          <label>Protein (g)<input type="number" id="food-protein" min="0" max="1000" step="0.1" placeholder="e.g. 56" required></label>
-          <label>Carbs (g)<input type="number" id="food-carbs" min="0" max="1000" step="0.1" placeholder="e.g. 0" required></label>
-          <label>Fat (g)<input type="number" id="food-fat" min="0" max="1000" step="0.1" placeholder="e.g. 6.5" required></label>
+          <button class="secondary-btn" id="food-search" type="button">SEARCH FOOD DATABASE</button>
+          <div id="food-search-results" class="food-search-results" aria-live="polite"></div>
+          <p id="food-selected" class="food-selected"></p>
+          <label>Amount (grams)<input type="number" id="food-amount" min="1" max="10000" step="1" placeholder="e.g. 180" required></label>
           <button class="primary-btn" type="submit">ADD FOOD TO TODAY</button>
         </form>
         <p class="form-message" id="nutrition-message" role="status"></p>
