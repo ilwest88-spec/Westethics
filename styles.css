@@ -251,3 +251,14 @@ button,input,select,textarea{font:inherit;max-width:100%}
 
 /* Clear visual state when a rest interval reaches zero. */
 #rest-countdown.timer-complete{color:#f3d37a;text-shadow:0 0 14px rgba(212,175,55,.35)}
+
+
+/* Day-specific timers sit inside each workout card. */
+.day-timer{margin-top:18px;padding:14px;background:#0b0b0b;border:1px solid var(--line,#302b20)}
+.day-timer-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.day-timer .session-clock{padding:9px 0}.day-timer .session-clock strong{font-size:clamp(30px,6vw,42px)}
+.day-timer .session-actions button{min-width:0;padding:10px 9px;font-size:9px}
+.day-timer .rest-clock{margin:12px 0 0;padding:12px 0 0;align-items:flex-start}
+.day-timer .rest-clock strong{font-size:25px}.day-timer .rest-presets{gap:5px}.day-timer .rest-presets button{min-width:39px;padding:8px 7px;font-size:9px}
+.day-timer .day-rest-stop{font-size:9px;padding:8px 9px}.day-rest-countdown.timer-complete{color:#f3d37a;text-shadow:0 0 14px rgba(212,175,55,.35)}
+@media(max-width:480px){.day-timer{padding:11px}.day-timer .session-actions{gap:5px}.day-timer .session-actions button{flex:1;padding:9px 5px;font-size:8px}.day-timer .rest-clock{gap:9px}}
