@@ -108,7 +108,6 @@ function recommendation(name){
   const next=Math.round((sets[0].weight+increment)*10)/10;
   return {title:`Progression suggested: ${next} kg`,detail:`Last time you completed all logged sets at ${sets[0].weight} kg for at least ${max} reps with 2+ reps in reserve. Increase by ${increment} kg and build reps again within ${min}–${max}.`,weight:next};
  }
- const sameLoad=sets.every(s=>s.weight===sets[0].weight);
  const load=sets[0].weight;
  return {title:sameLoad?`Repeat ${load} kg and build reps`:"Keep your current set-by-set loads",detail:`Last session: ${sets.map(s=>s.weight+" kg × "+s.reps+" (RIR "+s.rir+")").join(" · ")}. Aim to add a controlled rep where possible while staying in the ${min}–${max} range. Keep each set at its current load for now.`,weight:sameLoad?load:null};
 }
