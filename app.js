@@ -192,6 +192,34 @@ async function searchFoodDatabase(){
   button.disabled=false;button.textContent="SEARCH FOOD DATABASE";
  }
 }
+
+const mealPlanFoods={
+ whey:{name:"Whey protein (estimate)",calories:400,protein:80,carbs:8,fat:6},
+ almondMilk:{name:"Unsweetened almond milk (estimate)",calories:15,protein:0.5,carbs:0.3,fat:1.2},
+ banana:{name:"Banana (estimate)",calories:89,protein:1.1,carbs:22.8,fat:0.3},
+ chicken:{name:"Chicken breast, cooked (estimate)",calories:165,protein:31,carbs:0,fat:3.6},
+ rice:{name:"Basmati rice, cooked (estimate)",calories:130,protein:2.7,carbs:28.2,fat:0.3},
+ broccoli:{name:"Broccoli / mixed vegetables (estimate)",calories:35,protein:2.5,carbs:6.5,fat:0.4},
+ oliveOil:{name:"Olive oil (estimate)",calories:884,protein:0,carbs:0,fat:100},
+ eggs:{name:"Boiled eggs (estimate)",calories:155,protein:12.6,carbs:1.1,fat:10.6},
+ riceCakes:{name:"Plain rice cakes (estimate)",calories:387,protein:8,carbs:81,fat:2.8},
+ beef:{name:"Lean beef, cooked (estimate)",calories:217,protein:26,carbs:0,fat:12},
+ potatoes:{name:"Potatoes, cooked (estimate)",calories:87,protein:1.9,carbs:20.1,fat:0.1},
+ greenVeg:{name:"Green vegetables (estimate)",calories:35,protein:2.5,carbs:6.5,fat:0.4}
+};
+document.querySelector(".meal-plan-panel").addEventListener("click",event=>{
+ const button=event.target.closest("[data-preset-food]");if(!button)return;
+ const preset=mealPlanFoods[button.dataset.presetFood],grams=Number(button.dataset.presetGrams);
+ if(!preset||!Number.isFinite(grams)||grams<=0)return;
+ selectedFood={product_name:preset.name,nutriments:{"energy-kcal_100g":preset.calories,"proteins_100g":preset.protein,"carbohydrates_100g":preset.carbs,"fat_100g":preset.fat}};
+ $("#food-name").value=preset.name;
+ $("#food-amount").value=grams;
+ $("#food-selected").textContent="Meal-plan item selected: "+preset.name+" · estimated nutrition per 100 g";
+ setFoodMessage("Adding your planned portion to today's diary…");
+ $("#food-form").requestSubmit();
+ $("#food-entry-count").scrollIntoView({behavior:"smooth",block:"nearest"});
+});
+
 $("#food-search").addEventListener("click",searchFoodDatabase);
 $("#food-name").addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();searchFoodDatabase();}});
 $("#food-search-results").addEventListener("click",event=>{
