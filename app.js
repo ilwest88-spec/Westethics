@@ -3,7 +3,7 @@ const todayKey = () => {
  const now = new Date();
  return [now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
 };
-const defaultState = {checks:{},nutrition:{},foodLogs:{},checkins:[],workouts:[],customExercises:[],settings:{startWeight:93,waist:100,calories:2150,protein:185,carbs:180,fat:76}};
+const defaultState = {checks:{},nutrition:{},foodLogs:{},checkins:[],workouts:[],customExercises:[],settings:{startWeight:93,waist:100,calories:2150,protein:190,carbs:200,fat:65}};
 function loadState(){
  try{
   const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}");
