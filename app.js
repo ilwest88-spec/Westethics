@@ -1,10 +1,23 @@
 const STORAGE_KEY = "westethics-app-v1";
-const todayKey = () => new Date().toISOString().slice(0,10);
+const todayKey = () => {
+ const now = new Date();
+ return [now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
+};
 const defaultState = {checks:{},nutrition:{},checkins:[],workouts:[],customExercises:[]};
-function loadState(){try{return {...defaultState,...JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}")}}catch{return {...defaultState}}}
+function loadState(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}");
+  return {...defaultState,...saved,checks:saved.checks&&typeof saved.checks==="object"?saved.checks:{},nutrition:saved.nutrition&&typeof saved.nutrition==="object"?saved.nutrition:{},checkins:Array.isArray(saved.checkins)?saved.checkins:[],workouts:Array.isArray(saved.workouts)?saved.workouts:[],customExercises:Array.isArray(saved.customExercises)?saved.customExercises:[]};
+ }catch{return {...defaultState};}
+}
 let state=loadState();
-state.workouts ||= []; state.customExercises ||= [];
-function saveState(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}
+function saveState(){
+ try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));return true;}
+ catch(error){console.error("WESTETHICS storage error",error);return false;}
+}
+function announceStorageFailure(target){
+ if(!saveState()) target.textContent="Unable to save: browser storage may be full or disabled. Export/backup your data before closing this page.";
+}
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 $("#today-date").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"});
@@ -13,7 +26,19 @@ $$(".tab").forEach(button=>button.addEventListener("click",()=>showTab(button.da
 function renderChecks(){const checks=state.checks[todayKey()]||{};$$("[data-check]").forEach(input=>input.checked=!!checks[input.dataset.check]);const count=Object.values(checks).filter(Boolean).length;$("#check-count").textContent=count+" / 5";}
 $$("[data-check]").forEach(input=>input.addEventListener("change",()=>{state.checks[todayKey()]={...(state.checks[todayKey()]||{}),[input.dataset.check]:input.checked};saveState();renderChecks()}));
 function renderNutrition(){const data=state.nutrition[todayKey()]||{};["calories","protein","carbs","fat"].forEach(key=>$("#"+key).value=data[key]??"");}
-$("#nutrition-form").addEventListener("submit",event=>{event.preventDefault();const data={};["calories","protein","carbs","fat"].forEach(key=>data[key]=Number($("#"+key).value||0));state.nutrition[todayKey()]=data;saveState();$("#nutrition-message").textContent="Daily intake saved on this device.";});
+$("#nutrition-form").addEventListener("submit",event=>{
+ event.preventDefault();
+ const keys=["calories","protein","carbs","fat"],data={};
+ for(const key of keys){
+  const field=$("#"+key),value=Number(field.value);
+  if(field.value.trim()===""||!Number.isFinite(value)||value<0||value>10000){
+   $("#nutrition-message").textContent="Enter a valid non-negative value for every nutrition field.";field.focus();return;
+  }
+  data[key]=value;
+ }
+ state.nutrition[todayKey()]=data;
+ $("#nutrition-message").textContent=saveState()?"Daily intake saved on this device.":"Unable to save. Check browser storage settings.";
+});
 function signedWeightChange(change){if(Math.abs(change)<0.05)return {label:"0.0 kg",word:"No change",cls:"weight-neutral"};return change<0?{label:Math.abs(change).toFixed(1)+" kg",word:"Lost",cls:"weight-loss"}:{label:"+"+change.toFixed(1)+" kg",word:"Gained",cls:"weight-gain"};}
 function sortedCheckins(){return [...state.checkins].sort((a,b)=>(a.date||"").localeCompare(b.date||"")||(a.id||0)-(b.id||0));}
 function renderHistory(){
@@ -27,8 +52,21 @@ function renderHistory(){
  body.innerHTML=[...items].reverse().map((item,reverseIndex)=>{const index=items.length-1-reverseIndex,prev=index>0?items[index-1]:null;const change=prev?signedWeightChange(item.weight-prev.weight):null;return '<tr><td>'+escapeHtml(item.date||"—")+'</td><td>Week '+item.week+'</td><td>'+item.weight.toFixed(1)+' kg</td><td class="'+(change?change.cls:"")+'">'+(change?change.word+" "+change.label:"Baseline")+'</td><td>'+(Number.isFinite(item.waist)?item.waist.toFixed(1)+" cm":"—")+'</td></tr>';}).join("");
 }
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));}
-$("#checkin-date").value=todayKey();
-$("#progress-form").addEventListener("submit",event=>{event.preventDefault();const waistValue=$("#waist").value;const item={id:Date.now(),date:$("#checkin-date").value||todayKey(),week:Number($("#week").value),weight:Number($("#weight").value),waist:waistValue===""?null:Number(waistValue)};if(!Number.isFinite(item.weight)||item.weight<30||item.weight>300){$("#checkin-message").textContent="Enter a valid weight in kilograms.";return;}state.checkins.push(item);saveState();renderHistory();$("#checkin-message").textContent="Weekly weigh-in saved. Your weight change has been calculated.";$("#weight").value="";$("#waist").value="";$("#week").value=Math.min(12,item.week+1);$("#checkin-date").value=todayKey();});
+$("#checkin-date").value=todayKey();$("#checkin-date").max=todayKey();
+$("#progress-form").addEventListener("submit",event=>{
+ event.preventDefault();
+ const date=$("#checkin-date").value,week=Number($("#week").value),weight=Number($("#weight").value),waistValue=$("#waist").value,waist=waistValue===""?null:Number(waistValue);
+ if(!date||date>todayKey()){$("#checkin-message").textContent="Choose a valid weigh-in date that is not in the future.";return;}
+ if(!Number.isInteger(week)||week<1||week>12){$("#checkin-message").textContent="Programme week must be between 1 and 12.";return;}
+ if(!Number.isFinite(weight)||weight<30||weight>300){$("#checkin-message").textContent="Enter a valid weight between 30 and 300 kg.";return;}
+ if(waist!==null&&(!Number.isFinite(waist)||waist<40||waist>200)){$("#checkin-message").textContent="Enter a valid waist measurement between 40 and 200 cm.";return;}
+ const existing=state.checkins.findIndex(item=>item.date===date);
+ const item={id:existing>=0?state.checkins[existing].id:Date.now(),date,week,weight,waist};
+ if(existing>=0)state.checkins[existing]=item;else state.checkins.push(item);
+ const saved=saveState();renderHistory();
+ $("#checkin-message").textContent=saved?(existing>=0?"That date's weigh-in was updated.":"Weekly weigh-in saved. Your change has been calculated."):"Unable to save. Check browser storage settings.";
+ if(saved){$("#weight").value="";$("#waist").value="";$("#week").value=Math.min(12,week+1);$("#checkin-date").value=todayKey();}
+});
 
 // Exercise logging and evidence-informed double progression.
 const EXERCISES = [
@@ -79,13 +117,16 @@ $("#exercise-select").addEventListener("change",()=>{activeExercise=$("#exercise
 $("#add-set").addEventListener("click",()=>{const sets=readCurrentSets();sets.push({weight:sets.at(-1)?.weight??"",reps:"",rir:2});renderSetRows(sets);});
 $("#add-exercise").addEventListener("click",()=>{const field=$("#custom-exercise"),name=field.value.trim();if(!name)return;if(!allExercises().some(x=>x.toLowerCase()===name.toLowerCase()))state.customExercises.push(name);activeExercise=name;saveState();field.value="";renderExerciseOptions();$("#exercise-select").value=activeExercise;});
 $("#save-workout").addEventListener("click",()=>{
- const sets=readCurrentSets();
- if(!sets.length||sets.some(s=>!Number.isFinite(s.weight)||s.weight<=0||!Number.isInteger(s.reps)||s.reps<1)){ $("#workout-message").textContent="Enter a valid weight and rep count for every set before saving.";return;}
- const date=$("#workout-date").value||todayKey();
+ const sets=readCurrentSets(),date=$("#workout-date").value||todayKey();
+ if(!date||date>todayKey()){$("#workout-message").textContent="Choose a valid session date that is not in the future.";return;}
+ if(!sets.length||sets.some(s=>!Number.isFinite(s.weight)||s.weight<=0||!Number.isInteger(s.reps)||s.reps<1||s.reps>100||!Number.isInteger(s.rir)||s.rir<0||s.rir>5)){
+  $("#workout-message").textContent="Enter a valid weight, reps (1–100) and RIR (0–5) for every set before saving.";return;
+ }
  state.workouts.push({id:Date.now(),date,exercise:activeExercise,sets});
- saveState();renderRecommendation();renderWorkoutHistory();
- $("#workout-message").textContent="Session saved. Your next-session recommendation has been updated.";
+ const saved=saveState();
+ if(saved){renderRecommendation();renderWorkoutHistory();$("#workout-message").textContent="Session saved. Your next-session recommendation has been updated.";}
+ else $("#workout-message").textContent="Unable to save. Check browser storage settings.";
 });
-$("#workout-date").value=todayKey();
+$("#workout-date").value=todayKey();$("#workout-date").max=todayKey();
 renderExerciseOptions();
 renderChecks();renderNutrition();renderHistory();
