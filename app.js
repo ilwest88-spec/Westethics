@@ -266,6 +266,71 @@ function renderHistory(){
 }
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));}
 $("#checkin-date").value=todayKey();$("#checkin-date").max=todayKey();
+
+/* Weekly progress photos use IndexedDB so image files do not fill localStorage. */
+const PHOTO_DB_NAME="westethics-progress-photos";
+const PHOTO_STORE="weekly-photos";
+function openPhotoDB(){
+ return new Promise((resolve,reject)=>{
+  const request=indexedDB.open(PHOTO_DB_NAME,1);
+  request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains(PHOTO_STORE))db.createObjectStore(PHOTO_STORE,{keyPath:"id"});};
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error||new Error("Could not open photo storage"));
+ });
+}
+function photoRequest(mode,operation){
+ return openPhotoDB().then(db=>new Promise((resolve,reject)=>{
+  const tx=db.transaction(PHOTO_STORE,mode),store=tx.objectStore(PHOTO_STORE);
+  let request;try{request=operation(store);}catch(error){db.close();reject(error);return;}
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error||new Error("Photo storage request failed"));
+  tx.oncomplete=()=>db.close();tx.onerror=()=>reject(tx.error||new Error("Photo storage failed"));
+ }));
+}
+function resizeProgressPhoto(file){
+ return new Promise((resolve,reject)=>{
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{
+   const scale=Math.min(1,1200/Math.max(img.naturalWidth,img.naturalHeight));
+   const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+   const ctx=canvas.getContext("2d");ctx.drawImage(img,0,0,canvas.width,canvas.height);
+   URL.revokeObjectURL(url);canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Could not process this image")),"image/jpeg",0.78);
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("This image could not be opened."));};
+  img.src=url;
+ });
+}
+async function renderProgressPhotos(){
+ const gallery=$("#progress-photo-gallery");if(!gallery)return;
+ try{
+  const items=await photoRequest("readonly",store=>store.getAll());
+  items.sort((x,y)=>y.date.localeCompare(x.date)||(y.week-x.week));
+  if(!items.length){gallery.innerHTML='<p class="empty-history">No progress photos saved yet.</p>';return;}
+  gallery.innerHTML=items.map(item=>'<article class="progress-photo-card" data-photo-id="'+item.id+'"><img alt="Progress photo for week '+item.week+'" src="'+item.url+'"><div class="progress-photo-info"><strong>WEEK '+item.week+'</strong><span>'+escapeHtml(item.date)+'</span><button type="button" class="secondary-btn progress-photo-delete" data-photo-delete="'+item.id+'">DELETE PHOTO</button></div></article>').join("");
+ }catch(error){console.error("Progress photo storage error",error);gallery.innerHTML='<p class="form-message">Unable to load progress photos in this browser.</p>';}
+}
+$("#progress-photo-form").addEventListener("submit",async event=>{
+ event.preventDefault();
+ const file=$("#progress-photo-file").files[0],week=Number($("#photo-week").value),date=$("#photo-date").value,message=$("#photo-message");
+ if(!file||!file.type.startsWith("image/")){message.textContent="Choose a valid image file.";return;}
+ if(!Number.isInteger(week)||week<1||week>12||!date||date>todayKey()){message.textContent="Enter a programme week from 1 to 12 and a valid date.";return;}
+ const button=event.currentTarget.querySelector('button[type="submit"]');button.disabled=true;button.textContent="SAVING PHOTO…";message.textContent="Preparing your photo…";
+ try{
+  const blob=await resizeProgressPhoto(file),id=date+"-week-"+week+"-"+Date.now(),url=URL.createObjectURL(blob);
+  await photoRequest("readwrite",store=>store.put({id,week,date,blob,url}));
+  message.textContent="Week "+week+" progress photo saved.";
+  $("#progress-photo-form").reset();$("#photo-week").value=Math.min(12,week+1);$("#photo-date").value=todayKey();
+  await renderProgressPhotos();
+ }catch(error){console.error("Progress photo save error",error);message.textContent="Could not save the photo. Check available browser storage and try again.";}
+ finally{button.disabled=false;button.textContent="SAVE WEEKLY PHOTO";}
+});
+$("#progress-photo-gallery").addEventListener("click",async event=>{
+ const button=event.target.closest("[data-photo-delete]");if(!button)return;
+ try{await photoRequest("readwrite",store=>store.delete(button.dataset.photoDelete));await renderProgressPhotos();$("#photo-message").textContent="Progress photo deleted.";}
+ catch(error){$("#photo-message").textContent="Unable to delete this photo.";}
+});
+renderProgressPhotos();
+
 $("#progress-form").addEventListener("submit",event=>{
  event.preventDefault();
  const date=$("#checkin-date").value,week=Number($("#week").value),weight=Number($("#weight").value),waistValue=$("#waist").value,waist=waistValue===""?null:Number(waistValue);
