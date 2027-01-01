@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=inline-edit-4">
-  <script src="app.js?v=inline-edit-4" defer></script>
+  <link rel="stylesheet" href="styles.css?v=food-diary-1">
+  <script src="app.js?v=food-diary-1" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -77,17 +77,33 @@
         <article class="macro-card"><span>CARBS</span><strong id="macro-carbs" data-edit-setting="carbs" role="button" tabindex="0" title="Tap to edit">180g</strong><small>daily target</small></article>
         <article class="macro-card"><span>FATS</span><strong id="macro-fat" data-edit-setting="fat" role="button" tabindex="0" title="Tap to edit">76g</strong><small>daily target</small></article>
       </div>
-      <article class="panel tracker-panel"><div class="panel-head"><div><p class="eyebrow">LOG YOUR INTAKE</p><h3>Today’s nutrition</h3></div><span class="small-muted">Saved on this device</span></div>
-        <form id="nutrition-form" class="tracker-form">
-          <label>Calories consumed<input type="number" min="0" max="10000" id="calories" placeholder="e.g. 1850"></label>
-          <label>Protein (g)<input type="number" min="0" max="1000" id="protein" placeholder="e.g. 160"></label>
-          <label>Carbs (g)<input type="number" min="0" max="1000" id="carbs" placeholder="e.g. 140"></label>
-          <label>Fat (g)<input type="number" min="0" max="1000" id="fat" placeholder="e.g. 60"></label>
-          <button class="primary-btn" type="submit">SAVE DAILY INTAKE</button>
+      <article class="panel tracker-panel food-entry-panel">
+        <div class="panel-head"><div><p class="eyebrow">FOOD DIARY</p><h3>Add what you ate</h3></div><span class="small-muted">Daily totals update automatically</span></div>
+        <form id="food-form" class="food-form">
+          <label>Food / meal<input type="text" id="food-name" maxlength="80" placeholder="e.g. Chicken breast" required></label>
+          <label>Amount / serving<input type="text" id="food-amount" maxlength="40" placeholder="e.g. 180 g cooked" required></label>
+          <label>Calories (kcal)<input type="number" id="food-calories" min="0" max="10000" step="1" placeholder="e.g. 297" required></label>
+          <label>Protein (g)<input type="number" id="food-protein" min="0" max="1000" step="0.1" placeholder="e.g. 56" required></label>
+          <label>Carbs (g)<input type="number" id="food-carbs" min="0" max="1000" step="0.1" placeholder="e.g. 0" required></label>
+          <label>Fat (g)<input type="number" id="food-fat" min="0" max="1000" step="0.1" placeholder="e.g. 6.5" required></label>
+          <button class="primary-btn" type="submit">ADD FOOD TO TODAY</button>
         </form>
         <p class="form-message" id="nutrition-message" role="status"></p>
       </article>
-      <p class="note">Targets are starting estimates, not medical prescriptions. Review the trend over 2–3 weeks and adjust based on weight change, training performance, hunger and recovery. Macro calories may differ slightly due to rounding.</p>
+      <article class="panel daily-totals-panel">
+        <div class="panel-head"><div><p class="eyebrow">LIVE DAILY TOTALS</p><h3>Consumed vs target</h3></div><span class="small-muted" id="food-log-date"></span></div>
+        <div class="daily-total-grid">
+          <div><span>CALORIES</span><strong id="total-calories">0</strong><small id="remaining-calories">2,150 kcal remaining</small></div>
+          <div><span>PROTEIN</span><strong id="total-protein">0 g</strong><small id="remaining-protein">185 g remaining</small></div>
+          <div><span>CARBS</span><strong id="total-carbs">0 g</strong><small id="remaining-carbs">180 g remaining</small></div>
+          <div><span>FATS</span><strong id="total-fat">0 g</strong><small id="remaining-fat">76 g remaining</small></div>
+        </div>
+      </article>
+      <article class="panel food-history-panel">
+        <div class="panel-head"><div><p class="eyebrow">TODAY’S ENTRIES</p><h3>Food logged</h3></div><span class="gold-tag" id="food-entry-count">0 ITEMS</span></div>
+        <div id="food-log-list" class="food-log-list"><p class="empty-history">Nothing logged yet. Add your first food above.</p></div>
+      </article>
+      <p class="note">Enter the nutrition for the amount you actually ate. For your usual cooked-food tracking, use the cooked weight and nutrition values for that cooked portion. Daily totals and remaining targets are calculated automatically.</p>
     </section>
     <section id="progress" class="view" role="tabpanel" aria-labelledby="tab-progress">
       <div class="section-heading"><div><p class="eyebrow">MEASURE WHAT MATTERS</p><h2>Progress log</h2></div><span class="gold-tag">YOUR HISTORY</span></div>
