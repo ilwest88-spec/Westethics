@@ -6,9 +6,12 @@ A responsive, browser-based training and nutrition companion with a premium blac
 - Five sections: Today, Training, Nutrition, Progress and 12 Weeks.
 - Daily habit checklist.
 - Training split and conditioning guidance.
+- Per-exercise workout logging with weight, reps and reps-in-reserve (RIR) recorded for every set.
+- Exercise history and adaptive next-session load/repetition recommendations using double progression.
+- Custom exercise support and add/remove set controls.
 - Daily calorie and macro intake logging.
 - Weekly weight and waist check-ins.
-- Browser local storage for checklists, nutrition entries and progress history.
+- Browser local storage for checklists, nutrition entries, progress history and workout logs.
 - Responsive layout for mobile and desktop.
 
 ## Run locally
