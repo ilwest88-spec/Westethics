@@ -194,7 +194,7 @@ $("#import-backup").addEventListener("change",event=>{
    const previous=state;
    state={checks:data.checks,nutrition:data.nutrition,checkins:data.checkins,workouts:data.workouts,customExercises:data.customExercises};
    if(!saveState()){state=previous;throw new Error("The backup could not be saved to browser storage.");}
-   renderChecks();renderNutrition();renderHistory();renderExerciseOptions();
+   renderChecks();renderNutrition();renderHistory();
    $("#checkin-message").textContent="Backup restored successfully.";
   }catch(error){$("#checkin-message").textContent=error.message||"Unable to read this backup file.";}
   finally{event.target.value="";}
@@ -202,6 +202,4 @@ $("#import-backup").addEventListener("change",event=>{
  reader.onerror=()=>{$("#checkin-message").textContent="Unable to read the selected file.";event.target.value="";};
  reader.readAsText(file);
 });
-$("#workout-date").value=todayKey();$("#workout-date").max=todayKey();
-renderExerciseOptions();
 renderChecks();renderNutrition();renderHistory();
