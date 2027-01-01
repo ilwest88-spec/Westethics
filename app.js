@@ -68,13 +68,14 @@ function startInlineSettingEdit(display){
  input.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();finish(true);}if(event.key==="Escape"){event.preventDefault();finish(false);}});
  input.addEventListener("blur",()=>finish(true));
 }
-function bindInlineSettings(){
- $$("[data-edit-setting]").forEach(display=>{
-  display.addEventListener("click",()=>startInlineSettingEdit(display));
-  display.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();startInlineSettingEdit(display);}});
- });
-}
-bindInlineSettings();
+document.addEventListener("click",event=>{
+ const display=event.target.closest("[data-edit-setting]");
+ if(display&&!display.querySelector("input"))startInlineSettingEdit(display);
+});
+document.addEventListener("keydown",event=>{
+ const display=event.target.closest("[data-edit-setting]");
+ if(display&&(event.key==="Enter"||event.key===" ")){event.preventDefault();startInlineSettingEdit(display);}
+});
 function renderNutrition(){const data=state.nutrition[todayKey()]||{};["calories","protein","carbs","fat"].forEach(key=>$("#"+key).value=data[key]??"");}
 $("#nutrition-form").addEventListener("submit",event=>{
  event.preventDefault();
