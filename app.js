@@ -226,4 +226,4 @@ $("#import-backup").addEventListener("change",event=>{
  reader.onerror=()=>{$("#checkin-message").textContent="Unable to read the selected file.";event.target.value="";};
  reader.readAsText(file);
 });
-renderChecks();renderNutrition();renderHistory();
+renderChecks();renderNutrition();renderHistory();renderSettings();
