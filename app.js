@@ -68,14 +68,19 @@ function startInlineSettingEdit(display){
  input.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();finish(true);}if(event.key==="Escape"){event.preventDefault();finish(false);}});
  input.addEventListener("blur",()=>finish(true));
 }
-document.addEventListener("click",event=>{
- const display=event.target.closest("[data-edit-setting]");
- if(display&&!display.querySelector("input"))startInlineSettingEdit(display);
-});
-document.addEventListener("keydown",event=>{
- const display=event.target.closest("[data-edit-setting]");
- if(display&&(event.key==="Enter"||event.key===" ")){event.preventDefault();startInlineSettingEdit(display);}
-});
+function bindDashboardEditors(){
+ $$("[data-edit-setting]").forEach(display=>{
+  display.addEventListener("click",event=>{
+   event.stopPropagation();
+   if(!display.querySelector("input"))startInlineSettingEdit(display);
+  });
+  display.addEventListener("keydown",event=>{
+   if(event.key==="Enter"||event.key===" "){event.preventDefault();if(!display.querySelector("input"))startInlineSettingEdit(display);}
+  });
+ });
+}
+bindDashboardEditors();
+
 function renderNutrition(){const data=state.nutrition[todayKey()]||{};["calories","protein","carbs","fat"].forEach(key=>$("#"+key).value=data[key]??"");}
 $("#nutrition-form").addEventListener("submit",event=>{
  event.preventDefault();
@@ -155,15 +160,16 @@ function attachInlineExerciseLogs(){
  $$("#training .workout li").forEach(li=>{
   if(li.querySelector(".exercise-log-host"))return;
   const firstText=[...li.childNodes].find(node=>node.nodeType===Node.TEXT_NODE&&node.textContent.trim());
-  const name=(firstText?.textContent||li.textContent).trim().replace(/\\s+/g," ");
+  const name=(firstText?.textContent||"").trim().replace(/\s+/g," ");
   if(!name)return;
   li.dataset.exercise=name;
-  if(firstText){
-   const trigger=document.createElement("span");trigger.className="exercise-name-trigger";trigger.textContent=name;trigger.setAttribute("role","button");trigger.tabIndex=0;trigger.setAttribute("aria-label","Log sets for "+name);
-   firstText.replaceWith(trigger);
-  }
-  const host=document.createElement("div");host.className="exercise-log-host";host.innerHTML=exerciseMarkup(name);host.hidden=true;
+  const trigger=document.createElement("button");
+  trigger.type="button";trigger.className="exercise-name-trigger";trigger.textContent=name;
+  trigger.setAttribute("aria-label","Tap to log sets for "+name);
+  const host=document.createElement("div");host.className="exercise-log-host";host.hidden=true;host.innerHTML=exerciseMarkup(name);
+  if(firstText)firstText.replaceWith(trigger);else li.prepend(trigger);
   li.append(host);
+  trigger.addEventListener("click",()=>{host.hidden=!host.hidden;});
  });
 }
 function refreshInlineLog(name){
@@ -175,7 +181,7 @@ function refreshInlineLog(name){
 $("#training").addEventListener("click",event=>{
  const li=event.target.closest(".workout li");if(!li)return;
  const name=li.dataset.exercise,host=li.querySelector(".exercise-log-host");
- if(event.target.closest(".exercise-name-trigger")||event.target.closest(".inline-toggle")){
+ if(event.target.closest(".inline-toggle")){
   host.hidden=!host.hidden;return;
  }
  if(event.target.closest(".inline-add-set")){
