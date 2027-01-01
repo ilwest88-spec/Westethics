@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 170" role="img" aria-labelledby="title">
+<title id="title">WESTHETHICS Personal Training</title>
+<g fill="none" stroke-linejoin="miter">
+<path d="M135 20 L176 82 L199 53 L220 82 L242 20" stroke="#f4f1e9" stroke-width="27" stroke-linecap="square"/>
+<path d="M182 20 L223 82" stroke="#f4f1e9" stroke-width="27" stroke-linecap="square"/>
+<path d="M255 20 L282 20 L246 75 L224 75 Z" fill="#b99a58" stroke="none"/>
+</g>
+<text x="210" y="130" text-anchor="middle" fill="#f4f1e9" font-family="Arial,Helvetica,sans-serif" font-size="29" font-weight="300" letter-spacing="10">WESTHETHICS</text>
+<path d="M18 160 H72 M348 160 H402" stroke="#b99a58" stroke-width="2"/>
+<text x="210" y="165" text-anchor="middle" fill="#f4f1e9" font-family="Arial,Helvetica,sans-serif" font-size="13" letter-spacing="5">PERSONAL TRAINING</text>
+</svg>
