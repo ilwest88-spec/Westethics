@@ -153,13 +153,17 @@ function exerciseMarkup(name){
 }
 function attachInlineExerciseLogs(){
  $$("#training .workout li").forEach(li=>{
-  if(li.querySelector(".exercise-log-trigger"))return;
-  const name=li.firstChild?.textContent?.trim().replace(/\\s+/g," ")||li.textContent.trim();
+  if(li.querySelector(".exercise-log-host"))return;
+  const firstText=[...li.childNodes].find(node=>node.nodeType===Node.TEXT_NODE&&node.textContent.trim());
+  const name=(firstText?.textContent||li.textContent).trim().replace(/\\s+/g," ");
   if(!name)return;
   li.dataset.exercise=name;
-  const button=document.createElement("button");button.type="button";button.className="exercise-log-trigger";button.textContent="LOG SETS";
+  if(firstText){
+   const trigger=document.createElement("span");trigger.className="exercise-name-trigger";trigger.textContent=name;trigger.setAttribute("role","button");trigger.tabIndex=0;trigger.setAttribute("aria-label","Log sets for "+name);
+   firstText.replaceWith(trigger);
+  }
   const host=document.createElement("div");host.className="exercise-log-host";host.innerHTML=exerciseMarkup(name);host.hidden=true;
-  li.append(button,host);
+  li.append(host);
  });
 }
 function refreshInlineLog(name){
@@ -171,7 +175,7 @@ function refreshInlineLog(name){
 $("#training").addEventListener("click",event=>{
  const li=event.target.closest(".workout li");if(!li)return;
  const name=li.dataset.exercise,host=li.querySelector(".exercise-log-host");
- if(event.target.closest(".exercise-log-trigger")||event.target.closest(".inline-toggle")){
+ if(event.target.closest(".exercise-name-trigger")||event.target.closest(".inline-toggle")){
   host.hidden=!host.hidden;return;
  }
  if(event.target.closest(".inline-add-set")){
@@ -194,6 +198,10 @@ $("#training").addEventListener("click",event=>{
   state.workouts.push({id:Date.now(),date,exercise:name,sets});
   if(saveState()){refreshInlineLog(name);const refreshed=li.querySelector(".inline-message");refreshed.textContent="Saved. Your next-session recommendation is updated."; }else message.textContent="Unable to save. Check browser storage settings.";
  }
+});
+$("#training").addEventListener("keydown",event=>{
+ const trigger=event.target.closest(".exercise-name-trigger");
+ if(trigger&&(event.key==="Enter"||event.key===" ")){event.preventDefault();trigger.click();}
 });
 $("#add-exercise").addEventListener("click",()=>{
  const field=$("#custom-exercise"),name=field.value.trim();if(!name)return;
