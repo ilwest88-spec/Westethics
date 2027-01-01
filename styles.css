@@ -104,3 +104,26 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .inline-history{display:grid;gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .inline-history b{font-size:10px;color:var(--gold2);letter-spacing:1px;text-transform:uppercase}
 .inline-history small{font-size:10px;color:var(--muted)}
+
+/* Daily food diary and automatic macro totals */
+.food-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.food-form label{display:grid;gap:7px;color:var(--muted);font-size:11px}
+.food-form input{width:100%;min-width:0;background:#090909;border:1px solid #393327;color:var(--text);padding:12px;font:14px var(--font);border-radius:2px}
+.food-form input:focus{outline:1px solid var(--gold)}
+.food-form .primary-btn{grid-column:1/-1}
+.daily-totals-panel,.food-history-panel{margin-top:14px}
+.daily-total-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
+.daily-total-grid>div{background:#0b0b0b;border:1px solid var(--line);padding:15px;min-width:0}
+.daily-total-grid span,.daily-total-grid small{display:block;color:var(--muted);font-size:9px;letter-spacing:1px}
+.daily-total-grid strong{display:block;color:var(--gold2);font:600 25px 'Playfair Display',serif;margin:8px 0 3px;overflow-wrap:anywhere}
+.daily-total-grid small{font-size:10px;letter-spacing:0}
+.food-log-list{margin-top:12px}
+.food-log-item{display:grid;grid-template-columns:minmax(120px,1fr) auto auto;gap:14px;align-items:center;padding:13px 0;border-top:1px solid var(--line)}
+.food-log-name strong,.food-log-name small{display:block}
+.food-log-name strong{font-size:12px;color:#e8e1d3}
+.food-log-name small{font-size:10px;color:var(--muted);margin-top:3px}
+.food-log-macros{display:flex;flex-wrap:wrap;gap:7px 12px;color:var(--muted);font-size:10px}
+.food-log-macros span:first-child{color:var(--gold2)}
+.food-delete{padding:8px 10px}
+@media(max-width:760px){.food-form{grid-template-columns:repeat(2,minmax(0,1fr))}.daily-total-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.food-log-item{grid-template-columns:1fr auto}.food-log-macros{grid-column:1;grid-row:2}.food-delete{grid-column:2;grid-row:1/3}}
+@media(max-width:420px){.food-form{grid-template-columns:1fr}.food-form .primary-btn{grid-column:auto}.daily-total-grid strong{font-size:21px}}
