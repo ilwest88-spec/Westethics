@@ -306,7 +306,7 @@ async function renderProgressPhotos(){
   const items=await photoRequest("readonly",store=>store.getAll());
   items.sort((x,y)=>y.date.localeCompare(x.date)||(y.week-x.week));
   if(!items.length){gallery.innerHTML='<p class="empty-history">No progress photos saved yet.</p>';return;}
-  gallery.innerHTML=items.map(item=>'<article class="progress-photo-card" data-photo-id="'+item.id+'"><img alt="Progress photo for week '+item.week+'" src="'+item.url+'"><div class="progress-photo-info"><strong>WEEK '+item.week+'</strong><span>'+escapeHtml(item.date)+'</span><button type="button" class="secondary-btn progress-photo-delete" data-photo-delete="'+item.id+'">DELETE PHOTO</button></div></article>').join("");
+  gallery.innerHTML=items.map(item=>{const imageUrl=URL.createObjectURL(item.blob);return '<article class="progress-photo-card" data-photo-id="'+item.id+'"><img alt="Progress photo for week '+item.week+'" src="'+imageUrl+'"><div class="progress-photo-info"><strong>WEEK '+item.week+'</strong><span>'+escapeHtml(item.date)+'</span><button type="button" class="secondary-btn progress-photo-delete" data-photo-delete="'+item.id+'">DELETE PHOTO</button></div></article>';}).join("");
  }catch(error){console.error("Progress photo storage error",error);gallery.innerHTML='<p class="form-message">Unable to load progress photos in this browser.</p>';}
 }
 $("#progress-photo-form").addEventListener("submit",async event=>{
@@ -316,8 +316,8 @@ $("#progress-photo-form").addEventListener("submit",async event=>{
  if(!Number.isInteger(week)||week<1||week>12||!date||date>todayKey()){message.textContent="Enter a programme week from 1 to 12 and a valid date.";return;}
  const button=event.currentTarget.querySelector('button[type="submit"]');button.disabled=true;button.textContent="SAVING PHOTO…";message.textContent="Preparing your photo…";
  try{
-  const blob=await resizeProgressPhoto(file),id=date+"-week-"+week+"-"+Date.now(),url=URL.createObjectURL(blob);
-  await photoRequest("readwrite",store=>store.put({id,week,date,blob,url}));
+  const blob=await resizeProgressPhoto(file),id=date+"-week-"+week+"-"+Date.now();
+  await photoRequest("readwrite",store=>store.put({id,week,date,blob}));
   message.textContent="Week "+week+" progress photo saved.";
   $("#progress-photo-form").reset();$("#photo-week").value=Math.min(12,week+1);$("#photo-date").value=todayKey();
   await renderProgressPhotos();
