@@ -105,15 +105,59 @@ function renderNutrition(){
  if(!entries.length){list.innerHTML='<p class="empty-history">Nothing logged yet. Add your first food above.</p>';return;}
  list.innerHTML=entries.map(item=>'<div class="food-log-item" data-food-id="'+item.id+'"><div class="food-log-name"><strong>'+escapeHtml(item.name)+'</strong><small>'+escapeHtml(item.amount)+'</small></div><div class="food-log-macros"><span>'+fmt(item.calories)+' kcal</span><span>P '+fmt(item.protein)+'g</span><span>C '+fmt(item.carbs)+'g</span><span>F '+fmt(item.fat)+'g</span></div><button type="button" class="food-delete secondary-btn" aria-label="Remove '+escapeHtml(item.name)+'">REMOVE</button></div>').join("");
 }
+let selectedFood=null;
+function setFoodMessage(message){$("#nutrition-message").textContent=message;}
+function macroPer100(product){
+ const n=product.nutriments||{};
+ const calories=Number(n["energy-kcal_100g"]??n["energy-kcal_value"]);
+ const kcal=Number.isFinite(calories)?calories:(Number(n["energy_100g"])/4.184);
+ return {calories:kcal,protein:Number(n.proteins_100g),carbs:Number(n.carbohydrates_100g),fat:Number(n.fat_100g)};
+}
+function validFoodMacros(m){return [m.calories,m.protein,m.carbs,m.fat].every(v=>Number.isFinite(v)&&v>=0);}
+async function searchFoodDatabase(){
+ const query=$("#food-name").value.trim();
+ if(query.length<2){setFoodMessage("Enter at least two letters to search the food database.");return;}
+ const button=$("#food-search");
+ button.disabled=true;button.textContent="SEARCHING…";selectedFood=null;
+ const results=$("#food-search-results");results.innerHTML="";
+ setFoodMessage("Searching Open Food Facts…");
+ try{
+  const url="https://world.openfoodfacts.org/cgi/search.pl?search_terms="+encodeURIComponent(query)+"&search_simple=1&action=process&json=1&page_size=12&fields=code,product_name,brands,quantity,nutriments";
+  const response=await fetch(url,{headers:{"Accept":"application/json"}});
+  if(!response.ok)throw new Error("Food database request failed.");
+  const data=await response.json();
+  const products=(data.products||[]).filter(p=>p.product_name&&validFoodMacros(macroPer100(p)));
+  if(!products.length){setFoodMessage("No matching nutrition data found. Try a more specific name or a packaged product barcode/name.");return;}
+  results.innerHTML=products.map((p,i)=>'<button type="button" class="food-result" data-food-result="'+i+'"><strong>'+escapeHtml(p.product_name)+'</strong><small>'+escapeHtml(p.brands||"Generic product")+' · per 100 g: '+Math.round(macroPer100(p).calories)+' kcal · P '+macroPer100(p).protein.toFixed(1)+' g · C '+macroPer100(p).carbs.toFixed(1)+' g · F '+macroPer100(p).fat.toFixed(1)+' g</small></button>').join("");
+  results._products=products;
+  setFoodMessage("Choose the closest match. Nutrition values are taken from the selected database entry.");
+ }catch(error){setFoodMessage("Could not reach the food database. Check your connection and try again.");}
+ finally{button.disabled=false;button.textContent="SEARCH FOOD DATABASE";}
+}
+$("#food-search").addEventListener("click",searchFoodDatabase);
+$("#food-name").addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();searchFoodDatabase();}});
+$("#food-search-results").addEventListener("click",event=>{
+ const choice=event.target.closest("[data-food-result]");if(!choice)return;
+ selectedFood=choice.parentElement._products[Number(choice.dataset.foodResult)];
+ const macros=macroPer100(selectedFood);
+ $("#food-name").value=selectedFood.product_name;
+ $("#food-selected").textContent="Selected: "+selectedFood.product_name+" · nutrition per 100 g";
+ $("#food-search-results").innerHTML="";
+ setFoodMessage("Food selected. Enter the amount in grams and add it to today's diary.");
+ $("#food-amount").focus();
+});
 $("#food-form").addEventListener("submit",event=>{
  event.preventDefault();
- const name=$("#food-name").value.trim(),amount=$("#food-amount").value.trim();
- const values={calories:Number($("#food-calories").value),protein:Number($("#food-protein").value),carbs:Number($("#food-carbs").value),fat:Number($("#food-fat").value)};
- if(!name||!amount||Object.values(values).some(value=>!Number.isFinite(value)||value<0)||values.calories>10000||values.protein>1000||values.carbs>1000||values.fat>1000){$("#nutrition-message").textContent="Enter the food, amount and valid nutrition values.";return;}
+ const name=$("#food-name").value.trim(),amount=Number($("#food-amount").value);
+ if(!selectedFood){setFoodMessage("Search the food database and select a matching food first.");return;}
+ if(!name||!Number.isFinite(amount)||amount<=0||amount>10000){setFoodMessage("Enter a valid amount in grams (greater than 0 and no more than 10,000).");return;}
+ const per100=macroPer100(selectedFood),factor=amount/100;
+ const values={calories:Math.round(per100.calories*factor*10)/10,protein:Math.round(per100.protein*factor*10)/10,carbs:Math.round(per100.carbs*factor*10)/10,fat:Math.round(per100.fat*factor*10)/10};
  const key=todayKey(),previous=state.foodLogs[key]||[];
- state.foodLogs[key]=[...previous,{id:Date.now(),name,amount,...values}];
- if(!saveState()){state.foodLogs[key]=previous;$("#nutrition-message").textContent="Unable to save. Check browser storage settings.";return;}
- $("#food-form").reset();renderNutrition();$("#nutrition-message").textContent="Food added. Your daily totals have been updated.";
+ state.foodLogs[key]=[...previous,{id:Date.now(),name,amount:amount+" g",...values,source:"Open Food Facts"}];
+ if(!saveState()){state.foodLogs[key]=previous;setFoodMessage("Unable to save. Check browser storage settings.");return;}
+ $("#food-form").reset();selectedFood=null;$("#food-selected").textContent="";$("#food-search-results").innerHTML="";
+ renderNutrition();setFoodMessage("Food added. Calories and macros have been calculated from the selected food and quantity.");
 });
 $("#food-log-list").addEventListener("click",event=>{
  const button=event.target.closest(".food-delete");if(!button)return;
