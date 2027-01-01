@@ -225,3 +225,10 @@ button,input,select,textarea{font:inherit;max-width:100%}
 .meal-note{font-size:11px;color:var(--muted);margin:10px 0 0}
 .meal-plan-footnote{margin:15px 0 0}
 @media(max-width:520px){.meal-plan-grid{grid-template-columns:1fr}.meal-card{padding:15px}}
+
+
+/* One-tap meal-plan ingredient logging */
+.meal-add-btn{display:inline-block;margin:4px 0 4px 8px;padding:6px 9px;border:1px solid #75613a;background:#15130e;color:var(--gold2);font:700 9px var(--font);letter-spacing:.7px;cursor:pointer;touch-action:manipulation}
+.meal-add-btn:hover,.meal-add-btn:focus-visible{background:#282113;border-color:var(--gold2)}
+.meal-card li{line-height:1.7}
+@media(max-width:420px){.meal-add-btn{margin-left:0;margin-top:5px}}
