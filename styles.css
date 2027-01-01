@@ -43,3 +43,15 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .settings-form .primary-btn{grid-column:1/-1}
 @media(max-width:620px){.settings-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:390px){.settings-form{grid-template-columns:1fr}}
+
+/* Compact profile editor modal */
+.settings-launch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;padding:12px 15px;background:#111;border:1px solid var(--line)}
+.settings-modal{width:min(560px,calc(100% - 28px));max-width:560px;max-height:88vh;overflow:auto;background:#121212;color:var(--text);border:1px solid #665431;padding:22px;box-shadow:0 24px 80px #000b}
+.settings-modal::backdrop{background:#000b;backdrop-filter:blur(3px)}
+.modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.modal-head h3{font:600 24px 'Playfair Display',serif;margin:0}
+.modal-close{background:transparent;border:1px solid #665431;color:var(--gold2);font-size:24px;width:36px;height:36px;cursor:pointer}
+.modal-intro{font-size:12px;color:var(--muted);margin:10px 0}
+.settings-modal .settings-form{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.settings-modal .settings-form .primary-btn{grid-column:1/-1}
+@media(max-width:420px){.settings-launch-row{align-items:flex-start;flex-direction:column}.settings-modal{padding:17px}.settings-modal .settings-form{grid-template-columns:1fr}}
