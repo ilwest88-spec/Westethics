@@ -39,7 +39,7 @@ $$(".tab").forEach((button,index,buttons)=>{
 $(".tab.active").tabIndex=0;
 $$(".tab:not(.active)").forEach(button=>button.tabIndex=-1);
 function renderChecks(){const checks=state.checks[todayKey()]||{};$$("[data-check]").forEach(input=>input.checked=!!checks[input.dataset.check]);const count=Object.values(checks).filter(Boolean).length;$("#check-count").textContent=count+" / 5";}
-$("[data-check]").forEach(input=>input.addEventListener("change",()=>{state.checks[todayKey()]={...(state.checks[todayKey()]||{}),[input.dataset.check]:input.checked};if(saveState())renderChecks();else $("#check-count").textContent="NOT SAVED";}));
+$$("[data-check]").forEach(input=>input.addEventListener("change",()=>{state.checks[todayKey()]={...(state.checks[todayKey()]||{}),[input.dataset.check]:input.checked};if(saveState())renderChecks();else $("#check-count").textContent="NOT SAVED";}));
 function renderSettings(){
  const s=state.settings||defaultState.settings;
  $("#dash-start-weight").innerHTML=Number(s.startWeight).toFixed(1)+' <small>kg</small>';
@@ -70,7 +70,7 @@ function startInlineSettingEdit(display){
 }
 function bindDashboardEditors(){
  // Bind directly to the displayed value as well as the surrounding tile.
- $("#today .metric-card, #nutrition .macro-card").forEach(card=>{
+ $$("#today .metric-card, #nutrition .macro-card").forEach(card=>{
   const display=card.querySelector("[data-edit-setting]");
   if(!display)return;
   card.classList.add("editable-metric");
