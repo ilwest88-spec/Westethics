@@ -211,3 +211,17 @@ button,input,select,textarea{font:inherit;max-width:100%}
     font-size: 16px !important;
   }
 }
+
+
+/* Nutrition meal plan */
+.meal-plan-panel{margin-bottom:14px}
+.meal-plan-intro,.meal-plan-footnote{font-size:12px;color:var(--muted);max-width:850px}
+.meal-plan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.meal-card{min-width:0;background:#0b0b0b;border:1px solid var(--line);padding:17px}
+.meal-time{font-size:9px;letter-spacing:1.5px;font-weight:700;color:var(--gold2)}
+.meal-card h4{font:600 19px 'Playfair Display',serif;margin:8px 0}
+.meal-card ul{margin:10px 0;padding-left:18px;color:#d4d0c6;font-size:12px}
+.meal-card li{padding:3px 0}
+.meal-note{font-size:11px;color:var(--muted);margin:10px 0 0}
+.meal-plan-footnote{margin:15px 0 0}
+@media(max-width:520px){.meal-plan-grid{grid-template-columns:1fr}.meal-card{padding:15px}}
