@@ -70,7 +70,7 @@ function startInlineSettingEdit(display){
 }
 function bindDashboardEditors(){
  // Bind directly to the displayed value as well as the surrounding tile.
- $("#today .metric-card, #nutrition .macro-card").forEach(card=>{
+ $$$("#today .metric-card, #nutrition .macro-card").forEach(card=>{
   const display=card.querySelector("[data-edit-setting]");
   if(!display)return;
   card.classList.add("editable-metric");
