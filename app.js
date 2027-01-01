@@ -149,8 +149,8 @@ function isPlainObject(value){return value!==null&&typeof value==="object"&&!Arr
 function validateBackup(data){
  if(!isPlainObject(data)||!isPlainObject(data.checks)||!isPlainObject(data.nutrition)||!Array.isArray(data.checkins)||!Array.isArray(data.workouts)||!Array.isArray(data.customExercises))return false;
  if(!data.customExercises.every(name=>typeof name==="string"&&name.trim().length>0&&name.length<=80))return false;
- if(!data.checkins.every(item=>isPlainObject(item)&&/^\\d{4}-\\d{2}-\\d{2}$/.test(item.date)&&Number.isInteger(item.week)&&item.week>=1&&item.week<=12&&Number.isFinite(item.weight)&&item.weight>=30&&item.weight<=300&&(item.waist===null||Number.isFinite(item.waist))))return false;
- if(!data.workouts.every(item=>isPlainObject(item)&&typeof item.exercise==="string"&&/^\\d{4}-\\d{2}-\\d{2}$/.test(item.date)&&Array.isArray(item.sets)&&item.sets.length>0&&item.sets.every(set=>isPlainObject(set)&&Number.isFinite(set.weight)&&set.weight>0&&Number.isInteger(set.reps)&&set.reps>=1&&set.reps<=100&&Number.isInteger(set.rir)&&set.rir>=0&&set.rir<=5)))return false;
+ if(!data.checkins.every(item=>isPlainObject(item)&&/^\d{4}-\d{2}-\d{2}$/.test(item.date)&&Number.isInteger(item.week)&&item.week>=1&&item.week<=12&&Number.isFinite(item.weight)&&item.weight>=30&&item.weight<=300&&(item.waist===null||Number.isFinite(item.waist))))return false;
+ if(!data.workouts.every(item=>isPlainObject(item)&&typeof item.exercise==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(item.date)&&Array.isArray(item.sets)&&item.sets.length>0&&item.sets.every(set=>isPlainObject(set)&&Number.isFinite(set.weight)&&set.weight>0&&Number.isInteger(set.reps)&&set.reps>=1&&set.reps<=100&&Number.isInteger(set.rir)&&set.rir>=0&&set.rir<=5)))return false;
  return Object.values(data.nutrition).every(day=>isPlainObject(day)&&["calories","protein","carbs","fat"].every(key=>Number.isFinite(day[key])&&day[key]>=0));
 }
 $("#export-backup").addEventListener("click",()=>{
