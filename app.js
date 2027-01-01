@@ -1,8 +1,9 @@
 const STORAGE_KEY = "westethics-app-v1";
 const todayKey = () => new Date().toISOString().slice(0,10);
-const defaultState = {checks:{},nutrition:{},checkins:[]};
+const defaultState = {checks:{},nutrition:{},checkins:[],workouts:[],customExercises:[]};
 function loadState(){try{return {...defaultState,...JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}")}}catch{return {...defaultState}}}
 let state=loadState();
+state.workouts ||= []; state.customExercises ||= [];
 function saveState(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
@@ -16,4 +17,63 @@ $("#nutrition-form").addEventListener("submit",event=>{event.preventDefault();co
 function renderHistory(){const body=$("#history-body");if(!state.checkins.length){body.innerHTML='<tr><td colspan="4" class="empty">No check-ins yet. Add your first entry above.</td></tr>';return;}body.innerHTML=[...state.checkins].reverse().map(item=>'<tr><td>'+escapeHtml(item.date)+'</td><td>Week '+item.week+'</td><td>'+item.weight.toFixed(1)+' kg</td><td>'+item.waist.toFixed(1)+' cm</td></tr>').join("");}
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));}
 $("#progress-form").addEventListener("submit",event=>{event.preventDefault();const item={date:todayKey(),week:Number($("#week").value),weight:Number($("#weight").value),waist:Number($("#waist").value)};if(!Number.isFinite(item.weight)||!Number.isFinite(item.waist))return;state.checkins.push(item);saveState();renderHistory();event.target.reset();$("#week").value=Math.min(12,item.week+1);});
+
+// Exercise logging and evidence-informed double progression.
+const EXERCISES = [
+ ["Barbell bench press",6,10],["Dumbbell bench press",6,10],["Chest-supported row",8,12],["Incline dumbbell press",8,12],["Lat pulldown",10,12],["Lateral raise",12,15],["Triceps extension",10,15],["Biceps curl",10,15],
+ ["Squat",6,10],["Leg press",6,10],["Romanian deadlift",8,10],["Split squat",8,10],["Leg curl",10,15],["Calf raise",12,15],
+ ["Trap-bar deadlift",5,8],["Dumbbell shoulder press",8,10],["Seated cable row",10,12],["Goblet squat",10,12],["Chest fly",12,15],["Plank",20,60],["Dead bug",8,12]
+];
+let activeExercise = "";
+function allExercises(){return [...EXERCISES.map(x=>x[0]),...state.customExercises].filter((v,i,a)=>a.indexOf(v)===i).sort((a,b)=>a.localeCompare(b));}
+function rangeFor(name){return EXERCISES.find(x=>x[0]===name)?.slice(1)||[8,12];}
+function previousSession(name){return [...state.workouts].filter(w=>w.exercise===name).sort((a,b)=>b.date.localeCompare(a.date))[0]||null;}
+function recommendation(name){
+ const prev=previousSession(name), [min,max]=rangeFor(name);
+ if(!prev)return {title:"First session: establish your baseline",detail:`Choose a load you can lift for ${min}–${max} controlled reps while keeping about 2–3 reps in reserve. Record every working set.`,weight:null};
+ const sets=prev.sets.filter(s=>s.weight>0&&s.reps>0);
+ if(!sets.length)return {title:"No usable set history yet",detail:"Log working weights and reps to unlock a personalised recommendation.",weight:null};
+ const allTop=sets.length>=2&&sets.every(s=>s.reps>=max&&s.rir>=2);
+ const sameLoad=sets.every(s=>s.weight===sets[0].weight);
+ if(allTop&&sameLoad){
+  const increment=Math.max(0.5,Math.round(sets[0].weight*0.025*2)/2);
+  const next=Math.round((sets[0].weight+increment)*10)/10;
+  return {title:`Progression suggested: ${next} kg`,detail:`Last time you completed all logged sets at ${sets[0].weight} kg for at least ${max} reps with 2+ reps in reserve. Increase by ${increment} kg and build reps again within ${min}–${max}.`,weight:next};
+ }
+ const topCount=sets.filter(s=>s.reps>=max&&s.rir>=2).length;
+ const load=sets[0].weight;
+ return {title:`Repeat ${load} kg and build reps`,detail:`Last session: ${sets.map(s=>s.weight+" kg × "+s.reps+" (RIR "+s.rir+")").join(" · ")}. Aim for one more good rep on one or more sets while staying in the ${min}–${max} range. Keep the load steady for now.`,weight:load};
+}
+function renderExerciseOptions(){
+ const select=$("#exercise-select"), list=allExercises(), old=activeExercise;
+ select.innerHTML=list.map(name=>'<option value="'+escapeHtml(name)+'">'+escapeHtml(name)+'</option>').join("");
+ activeExercise=list.includes(old)?old:list[0];select.value=activeExercise;
+ renderSetRows();renderRecommendation();renderWorkoutHistory();
+}
+function renderSetRows(prefill){
+ const name=activeExercise, prev=previousSession(name), rec=recommendation(name), [min,max]=rangeFor(name);
+ const sets=prefill|| (prev?prev.sets.map(s=>({weight:s.weight,reps:s.reps,rir:s.rir})):Array.from({length:3},()=>({weight:rec.weight??"",reps:"",rir:2})));
+ $("#set-rows").innerHTML=sets.map((s,i)=>'<tr><td>'+(i+1)+'</td><td><input aria-label="Set '+(i+1)+' weight in kilograms" class="set-weight" type="number" min="0" step="0.5" value="'+(s.weight??"")+'" placeholder="kg"></td><td><input aria-label="Set '+(i+1)+' reps" class="set-reps" type="number" min="1" max="100" step="1" value="'+(s.reps??"")+'" placeholder="'+min+'–'+max+'"></td><td><select class="set-rir" aria-label="Set '+(i+1)+' reps in reserve">'+[0,1,2,3,4,5].map(v=>'<option value="'+v+'" '+(Number(s.rir??2)===v?"selected":"")+'>'+v+'</option>').join("")+'</select></td><td><button class="remove-set" type="button" aria-label="Remove set">×</button></td></tr>').join("");
+ $$("#set-rows .remove-set").forEach(button=>button.addEventListener("click",()=>{if($("#set-rows").children.length>1){button.closest("tr").remove();renumberSets();}}));
+}
+function renumberSets(){$$("#set-rows tr").forEach((row,i)=>row.cells[0].textContent=i+1);}
+function readCurrentSets(){return $$("#set-rows tr").map(row=>({weight:Number(row.querySelector(".set-weight").value),reps:Number(row.querySelector(".set-reps").value),rir:Number(row.querySelector(".set-rir").value)}));}
+function renderRecommendation(){const rec=recommendation(activeExercise);$("#exercise-guidance").innerHTML='<strong>'+escapeHtml(rec.title)+'</strong><p>'+escapeHtml(rec.detail)+'</p><small>Target range: '+rangeFor(activeExercise).join("–")+' reps · controlled technique · usually 2–3 RIR</small>';}
+function renderWorkoutHistory(){
+ const items=[...state.workouts].filter(w=>w.exercise===activeExercise).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+ $("#workout-history-list").innerHTML=items.length?items.map(w=>'<div class="history-entry"><span><b>'+escapeHtml(w.date)+'</b><small>'+w.sets.map(s=>s.weight+' kg × '+s.reps+' · RIR '+s.rir).join(' / ')+'</small></span><span class="history-volume">'+w.sets.reduce((sum,s)=>sum+s.weight*s.reps,0).toLocaleString()+' kg</span></div>').join(""):'<p class="empty-history">No saved sessions for this exercise yet.</p>';
+}
+$("#exercise-select").addEventListener("change",()=>{activeExercise=$("#exercise-select").value;renderSetRows();renderRecommendation();renderWorkoutHistory();$("#workout-message").textContent="";});
+$("#add-set").addEventListener("click",()=>{const sets=readCurrentSets();sets.push({weight:sets.at(-1)?.weight??"",reps:"",rir:2});renderSetRows(sets);});
+$("#add-exercise").addEventListener("click",()=>{const field=$("#custom-exercise"),name=field.value.trim();if(!name)return;if(!allExercises().some(x=>x.toLowerCase()===name.toLowerCase()))state.customExercises.push(name);activeExercise=name;saveState();field.value="";renderExerciseOptions();$("#exercise-select").value=activeExercise;});
+$("#save-workout").addEventListener("click",()=>{
+ const sets=readCurrentSets();
+ if(!sets.length||sets.some(s=>!Number.isFinite(s.weight)||s.weight<=0||!Number.isInteger(s.reps)||s.reps<1)){ $("#workout-message").textContent="Enter a valid weight and rep count for every set before saving.";return;}
+ const date=$("#workout-date").value||todayKey();
+ state.workouts.push({id:Date.now(),date,exercise:activeExercise,sets});
+ saveState();renderRecommendation();renderWorkoutHistory();
+ $("#workout-message").textContent="Session saved. Your next-session recommendation has been updated.";
+});
+$("#workout-date").value=todayKey();
+renderExerciseOptions();
 renderChecks();renderNutrition();renderHistory();
