@@ -3,11 +3,11 @@ const todayKey = () => {
  const now = new Date();
  return [now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
 };
-const defaultState = {checks:{},nutrition:{},checkins:[],workouts:[],customExercises:[],settings:{startWeight:93,waist:100,calories:2150,protein:185,carbs:180,fat:76}};
+const defaultState = {checks:{},nutrition:{},foodLogs:{},checkins:[],workouts:[],customExercises:[],settings:{startWeight:93,waist:100,calories:2150,protein:185,carbs:180,fat:76}};
 function loadState(){
  try{
   const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}");
-  return {...defaultState,...saved,checks:saved.checks&&typeof saved.checks==="object"?saved.checks:{},nutrition:saved.nutrition&&typeof saved.nutrition==="object"?saved.nutrition:{},checkins:Array.isArray(saved.checkins)?saved.checkins:[],workouts:Array.isArray(saved.workouts)?saved.workouts:[],customExercises:Array.isArray(saved.customExercises)?saved.customExercises:[],settings:{...defaultState.settings,...(saved.settings&&typeof saved.settings==="object"?saved.settings:{})}};
+  return {...defaultState,...saved,checks:saved.checks&&typeof saved.checks==="object"?saved.checks:{},nutrition:saved.nutrition&&typeof saved.nutrition==="object"?saved.nutrition:{},foodLogs:saved.foodLogs&&typeof saved.foodLogs==="object"?saved.foodLogs:{},checkins:Array.isArray(saved.checkins)?saved.checkins:[],workouts:Array.isArray(saved.workouts)?saved.workouts:[],customExercises:Array.isArray(saved.customExercises)?saved.customExercises:[],settings:{...defaultState.settings,...(saved.settings&&typeof saved.settings==="object"?saved.settings:{})}};
  }catch{return {...defaultState};}
 }
 let state=loadState();
@@ -89,19 +89,38 @@ function bindDashboardEditors(){
 }
 bindDashboardEditors();
 
-function renderNutrition(){const data=state.nutrition[todayKey()]||{};["calories","protein","carbs","fat"].forEach(key=>$("#"+key).value=data[key]??"");}
-$("#nutrition-form").addEventListener("submit",event=>{
+function todayFoodLog(){return Array.isArray(state.foodLogs[todayKey()])?state.foodLogs[todayKey()]:[];}
+function renderNutrition(){
+ const entries=todayFoodLog(),targets=state.settings;
+ const totals=entries.reduce((sum,item)=>({calories:sum.calories+item.calories,protein:sum.protein+item.protein,carbs:sum.carbs+item.carbs,fat:sum.fat+item.fat}),{calories:0,protein:0,carbs:0,fat:0});
+ const fmt=value=>Number(value.toFixed(1)).toLocaleString(undefined,{maximumFractionDigits:1});
+ ["calories","protein","carbs","fat"].forEach(key=>{
+  const target=Number(targets[key])||0,consumed=totals[key]||0,remaining=target-consumed;
+  $("#total-"+key).textContent=fmt(consumed)+(key==="calories"?"":" g");
+  $("#remaining-"+key).textContent=remaining>=0?fmt(remaining)+(key==="calories"?" kcal":" g")+" remaining":fmt(Math.abs(remaining))+(key==="calories"?" kcal":" g")+" over target";
+ });
+ $("#food-log-date").textContent=new Date().toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"});
+ $("#food-entry-count").textContent=entries.length+" ITEM"+(entries.length===1?"":"S");
+ const list=$("#food-log-list");
+ if(!entries.length){list.innerHTML='<p class="empty-history">Nothing logged yet. Add your first food above.</p>';return;}
+ list.innerHTML=entries.map(item=>'<div class="food-log-item" data-food-id="'+item.id+'"><div class="food-log-name"><strong>'+escapeHtml(item.name)+'</strong><small>'+escapeHtml(item.amount)+'</small></div><div class="food-log-macros"><span>'+fmt(item.calories)+' kcal</span><span>P '+fmt(item.protein)+'g</span><span>C '+fmt(item.carbs)+'g</span><span>F '+fmt(item.fat)+'g</span></div><button type="button" class="food-delete secondary-btn" aria-label="Remove '+escapeHtml(item.name)+'">REMOVE</button></div>').join("");
+}
+$("#food-form").addEventListener("submit",event=>{
  event.preventDefault();
- const keys=["calories","protein","carbs","fat"],data={};
- for(const key of keys){
-  const field=$("#"+key),value=Number(field.value);
-  if(field.value.trim()===""||!Number.isFinite(value)||value<0||value>10000){
-   $("#nutrition-message").textContent="Enter a valid non-negative value for every nutrition field.";field.focus();return;
-  }
-  data[key]=value;
- }
- state.nutrition[todayKey()]=data;
- $("#nutrition-message").textContent=saveState()?"Daily intake saved on this device.":"Unable to save. Check browser storage settings.";
+ const name=$("#food-name").value.trim(),amount=$("#food-amount").value.trim();
+ const values={calories:Number($("#food-calories").value),protein:Number($("#food-protein").value),carbs:Number($("#food-carbs").value),fat:Number($("#food-fat").value)};
+ if(!name||!amount||Object.values(values).some(value=>!Number.isFinite(value)||value<0)||values.calories>10000||values.protein>1000||values.carbs>1000||values.fat>1000){$("#nutrition-message").textContent="Enter the food, amount and valid nutrition values.";return;}
+ const key=todayKey(),previous=state.foodLogs[key]||[];
+ state.foodLogs[key]=[...previous,{id:Date.now(),name,amount,...values}];
+ if(!saveState()){state.foodLogs[key]=previous;$("#nutrition-message").textContent="Unable to save. Check browser storage settings.";return;}
+ $("#food-form").reset();renderNutrition();$("#nutrition-message").textContent="Food added. Your daily totals have been updated.";
+});
+$("#food-log-list").addEventListener("click",event=>{
+ const button=event.target.closest(".food-delete");if(!button)return;
+ const item=button.closest(".food-log-item"),id=Number(item.dataset.foodId),key=todayKey(),previous=state.foodLogs[key]||[];
+ state.foodLogs[key]=previous.filter(entry=>entry.id!==id);
+ if(!saveState()){state.foodLogs[key]=previous;$("#nutrition-message").textContent="Unable to remove this entry.";return;}
+ renderNutrition();$("#nutrition-message").textContent="Food entry removed and totals recalculated.";
 });
 function signedWeightChange(change){if(Math.abs(change)<0.05)return {label:"0.0 kg",word:"No change",cls:"weight-neutral"};return change<0?{label:Math.abs(change).toFixed(1)+" kg",word:"Lost",cls:"weight-loss"}:{label:"+"+change.toFixed(1)+" kg",word:"Gained",cls:"weight-gain"};}
 function sortedCheckins(){return [...state.checkins].sort((a,b)=>(a.date||"").localeCompare(b.date||"")||(a.id||0)-(b.id||0));}
@@ -250,7 +269,7 @@ $("#import-backup").addEventListener("change",event=>{
    if(!validateBackup(data))throw new Error("The file does not contain valid WESTETHICS backup data.");
    if(!confirm("Restore this backup? It will replace the data currently stored in this browser."))return;
    const previous=state;
-   state={checks:data.checks,nutrition:data.nutrition,checkins:data.checkins,workouts:data.workouts,customExercises:data.customExercises,settings:data.settings&&typeof data.settings==="object"?data.settings:defaultState.settings};
+   state={checks:data.checks,nutrition:data.nutrition,checkins:data.checkins,workouts:data.workouts,customExercises:data.customExercises,foodLogs:data.foodLogs&&typeof data.foodLogs==="object"?data.foodLogs:{},settings:data.settings&&typeof data.settings==="object"?data.settings:defaultState.settings};
    if(!saveState()){state=previous;throw new Error("The backup could not be saved to browser storage.");}
    renderChecks();renderNutrition();renderHistory();renderSettings();
    $("#checkin-message").textContent="Backup restored successfully.";
