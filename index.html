@@ -141,6 +141,18 @@
         <article class="metric-card"><span>TOTAL CHANGE</span><strong id="total-change">—</strong><p id="total-change-note">Compared with first weigh-in</p></article>
         <article class="metric-card"><span>CURRENT WEIGHT</span><strong id="current-weight">—</strong><p>Latest recorded weight</p></article>
       </div>
+      <article class="panel progress-photos-panel">
+        <div class="panel-head"><div><p class="eyebrow">VISUAL CHECK-INS</p><h3>Weekly progress photos</h3></div><span class="gold-tag">PHOTO HISTORY</span></div>
+        <p class="weigh-in-tip">Upload a photo for each week to compare your physique changes over time. Photos are kept in this browser on this device.</p>
+        <form id="progress-photo-form" class="tracker-form progress-photo-form">
+          <label>Programme week<input id="photo-week" type="number" min="1" max="12" value="1" required></label>
+          <label>Photo date<input id="photo-date" type="date" required></label>
+          <label class="photo-file-label">Choose progress photo<input id="progress-photo-file" type="file" accept="image/*" capture="environment" required></label>
+          <button class="primary-btn" type="submit">SAVE WEEKLY PHOTO</button>
+        </form>
+        <p class="form-message" id="photo-message" role="status"></p>
+        <div id="progress-photo-gallery" class="progress-photo-gallery"><p class="empty-history">No progress photos saved yet.</p></div>
+      </article>
       <article class="panel history-panel"><div class="panel-head"><h3>Weekly weight history</h3><span class="small-muted">Most recent first · kg</span></div><div class="table-wrap"><table><thead><tr><th>DATE</th><th>WEEK</th><th>WEIGHT</th><th>CHANGE VS PRIOR</th><th>WAIST</th></tr></thead><tbody id="history-body"><tr><td colspan="5" class="empty">No check-ins yet. Add your first entry above.</td></tr></tbody></table></div></article>
     </section>
 
