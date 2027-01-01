@@ -52,6 +52,9 @@ function renderSettings(){
  $("#macro-calories").textContent=Number(s.calories).toLocaleString();
  $("#macro-protein").textContent=Number(s.protein)+'g';$("#macro-carbs").textContent=Number(s.carbs)+'g';$("#macro-fat").textContent=Number(s.fat)+'g';
 }
+$("#open-settings").addEventListener("click",()=>{$("#settings-message").textContent="";renderSettings();$("#settings-modal").showModal();$("#setting-start-weight").focus();});
+$("#close-settings").addEventListener("click",()=>$("#settings-modal").close());
+$("#settings-modal").addEventListener("click",event=>{if(event.target===$("#settings-modal"))$("#settings-modal").close();});
 $("#settings-form").addEventListener("submit",event=>{
  event.preventDefault();
  const fields={startWeight:[30,300],waist:[40,200],calories:[500,10000],protein:[0,1000],carbs:[0,1000],fat:[0,1000]},next={};
@@ -61,7 +64,7 @@ $("#settings-form").addEventListener("submit",event=>{
   next[key]=value;
  }
  const previous=state.settings;state.settings=next;
- if(saveState()){$("#settings-message").textContent="Programme settings saved on this browser.";renderSettings();}
+ if(saveState()){$("#settings-message").textContent="Changes saved.";renderSettings();setTimeout(()=>$("#settings-modal").close(),450);}
  else{state.settings=previous;$("#settings-message").textContent="Unable to save. Check browser storage settings.";}
 });
 function renderNutrition(){const data=state.nutrition[todayKey()]||{};["calories","protein","carbs","fat"].forEach(key=>$("#"+key).value=data[key]??"");}
