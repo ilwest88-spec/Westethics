@@ -53,7 +53,7 @@ const settingLimits={startWeight:[30,300,0.1],waist:[40,200,0.5],calories:[500,1
 function startInlineSettingEdit(display){
  if(display.querySelector("input"))return;
  const key=display.dataset.editSetting,[min,max,step]=settingLimits[key],old=state.settings[key];
- const input=document.createElement("input");input.type="number";input.min=min;input.max=max;input.step=step;input.value=old;input.className="inline-setting-input";input.setAttribute("aria-label","Edit "+key);
+ const input=document.createElement("input");input.type="number";input.inputMode="decimal";input.min=min;input.max=max;input.step=step;input.value=old;input.className="inline-setting-input";input.setAttribute("aria-label","Edit "+key);
  display.replaceChildren(input);input.focus();
  let finished=false;
  const finish=save=>{
@@ -69,17 +69,23 @@ function startInlineSettingEdit(display){
  input.addEventListener("blur",()=>finish(true));
 }
 function bindDashboardEditors(){
- // Make the whole metric tile a reliable tap target, not just the small number.
- $$("#today .metric-card, #nutrition .macro-card").forEach(card=>{
+ // Bind directly to the displayed value as well as the surrounding tile.
+ $("#today .metric-card, #nutrition .macro-card").forEach(card=>{
   const display=card.querySelector("[data-edit-setting]");
   if(!display)return;
   card.classList.add("editable-metric");
   card.setAttribute("role","button");
   card.setAttribute("tabindex","0");
   card.setAttribute("aria-label","Edit "+display.dataset.editSetting);
-  card.addEventListener("click",event=>{
+  const edit=event=>{
    if(event.target.closest("input"))return;
+   event.preventDefault();
    if(!display.querySelector("input"))startInlineSettingEdit(display);
+  };
+  display.addEventListener("click",edit);
+  card.addEventListener("click",event=>{
+   if(event.target.closest("[data-edit-setting],input"))return;
+   edit(event);
   });
   card.addEventListener("keydown",event=>{
    if(event.target!==card)return;
