@@ -149,3 +149,47 @@ button:disabled{opacity:.55;cursor:not-allowed}
 /* Official WESTETHICS header lockup */
 .brand-logo{display:block;width:220px;height:auto;max-height:68px;object-fit:contain;object-position:left center;background:transparent}
 @media(max-width:420px){.brand-logo{width:184px;max-height:58px}}
+
+
+/* Responsive viewport fit: prevent page-level horizontal overflow on phones */
+html{width:100%;max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{width:100%;max-width:100%;min-width:0;overflow-x:hidden}
+.shell{width:100%;max-width:1180px;min-width:0}
+main,.view,.panel,.metric-card,.macro-card,.workout{min-width:0;max-width:100%}
+img,svg,video,canvas{max-width:100%;height:auto}
+button,input,select,textarea{font:inherit;max-width:100%}
+@media(max-width:760px){
+ .topbar{width:100%;min-width:0;gap:12px}
+ .brand{min-width:0;max-width:100%}
+ .brand-logo{width:min(184px,52vw);max-height:58px}
+ .tabs{max-width:100%;overscroll-behavior-x:contain}
+ .section-heading{gap:12px;flex-wrap:wrap;align-items:flex-start}
+ .section-heading>*{min-width:0}
+ .panel-head{flex-wrap:wrap;align-items:flex-start}
+ .training-grid,.two-col,.metric-grid,.macro-grid,.weigh-summary,.daily-total-grid{min-width:0}
+ .food-log-item{min-width:0}
+ .food-log-name,.food-log-macros{min-width:0;overflow-wrap:anywhere}
+ .exercise-log{min-width:0;max-width:100%}
+ .exercise-log-head{flex-wrap:wrap}
+ .inline-log-actions>*{min-width:0}
+ .custom-exercise-row>*{min-width:0}
+ footer{gap:10px;flex-wrap:wrap}
+}
+@media(max-width:420px){
+ .shell{padding-left:12px;padding-right:12px}
+ .topbar{padding-left:12px;padding-right:12px}
+ .hero{min-width:0}
+ .hero h1{font-size:clamp(29px,8vw,34px);overflow-wrap:anywhere}
+ .section-heading h2{font-size:clamp(22px,6vw,25px)}
+ .metric-grid,.macro-grid,.weigh-summary,.daily-total-grid{gap:8px}
+ .metric-card,.macro-card{padding:12px;overflow-wrap:anywhere}
+ .metric-card strong,.macro-card strong{font-size:clamp(20px,6vw,24px)}
+ .panel{padding:14px}
+ .food-form{min-width:0}
+ .food-result{min-width:0;overflow-wrap:anywhere}
+ .food-log-item{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+ .food-log-macros{gap:5px 8px}
+ .food-delete{white-space:nowrap}
+ .backup-actions>*{min-width:0}
+ footer span{overflow-wrap:anywhere}
+}
