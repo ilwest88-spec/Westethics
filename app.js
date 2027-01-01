@@ -115,30 +115,79 @@ let selectedFood=null;
 function setFoodMessage(message){$("#nutrition-message").textContent=message;}
 function macroPer100(product){
  const n=product.nutriments||{};
- const calories=Number(n["energy-kcal_100g"]??n["energy-kcal_value"]);
- const kcal=Number.isFinite(calories)?calories:(Number(n["energy_100g"])/4.184);
- return {calories:kcal,protein:Number(n.proteins_100g),carbs:Number(n.carbohydrates_100g),fat:Number(n.fat_100g)};
+ const read=(...keys)=>{
+  for(const key of keys){
+   const value=n[key];
+   if(value!==undefined&&value!==null&&value!==""&&Number.isFinite(Number(value)))return Number(value);
+  }
+  return null;
+ };
+ let calories=read("energy-kcal_100g","energy-kcal_value");
+ if(calories===null){
+  const kj=read("energy_100g","energy_value");
+  if(kj!==null)calories=kj/4.184;
+ }
+ return {
+  calories:calories,
+  protein:read("proteins_100g","protein_100g"),
+  carbs:read("carbohydrates_100g","carbohydrate_100g"),
+  fat:read("fat_100g","fat_total_100g")
+ };
 }
-function validFoodMacros(m){return [m.calories,m.protein,m.carbs,m.fat].every(v=>Number.isFinite(v)&&v>=0);}
+function validFoodMacros(m){
+ return ["calories","protein","carbs","fat"].every(key=>Number.isFinite(m[key])&&m[key]>=0);
+}
+function foodResultLabel(product){
+ const brand=product.brands?escapeHtml(product.brands):"Brand not listed";
+ const quantity=product.quantity?escapeHtml(product.quantity):"";
+ return brand+(quantity?" · "+quantity:"");
+}
 async function searchFoodDatabase(){
  const query=$("#food-name").value.trim();
  if(query.length<2){setFoodMessage("Enter at least two letters to search the food database.");return;}
  const button=$("#food-search");
  button.disabled=true;button.textContent="SEARCHING…";selectedFood=null;
+ $("#food-selected").textContent="";
  const results=$("#food-search-results");results.innerHTML="";
  setFoodMessage("Searching Open Food Facts…");
  try{
-  const url="https://world.openfoodfacts.org/cgi/search.pl?search_terms="+encodeURIComponent(query)+"&search_simple=1&action=process&json=1&page_size=12&fields=code,product_name,brands,quantity,nutriments";
-  const response=await fetch(url,{headers:{"Accept":"application/json"}});
-  if(!response.ok)throw new Error("Food database request failed.");
+  const params=new URLSearchParams({
+   search_terms:query,
+   page:"1",
+   page_size:"30",
+   fields:"code,product_name,brands,quantity,nutriments"
+  });
+  const response=await fetch("https://world.openfoodfacts.org/api/v2/search?"+params.toString(),{
+   method:"GET",
+   headers:{"Accept":"application/json"}
+  });
+  if(!response.ok)throw new Error("Food database returned HTTP "+response.status);
   const data=await response.json();
-  const products=(data.products||[]).filter(p=>p.product_name&&validFoodMacros(macroPer100(p)));
-  if(!products.length){setFoodMessage("No matching nutrition data found. Try a more specific name or a packaged product barcode/name.");return;}
-  results.innerHTML=products.map((p,i)=>'<button type="button" class="food-result" data-food-result="'+i+'"><strong>'+escapeHtml(p.product_name)+'</strong><small>'+escapeHtml(p.brands||"Generic product")+' · per 100 g: '+Math.round(macroPer100(p).calories)+' kcal · P '+macroPer100(p).protein.toFixed(1)+' g · C '+macroPer100(p).carbs.toFixed(1)+' g · F '+macroPer100(p).fat.toFixed(1)+' g</small></button>').join("");
+  const products=(Array.isArray(data.products)?data.products:[])
+   .filter(p=>p&&typeof p.product_name==="string"&&p.product_name.trim()&&validFoodMacros(macroPer100(p)))
+   .sort((a,b)=>{
+    const q=query.toLowerCase();
+    const an=(a.product_name+" "+(a.brands||"")).toLowerCase();
+    const bn=(b.product_name+" "+(b.brands||"")).toLowerCase();
+    return Number(bn.startsWith(q))-Number(an.startsWith(q));
+   })
+   .slice(0,15);
+  if(!products.length){
+   setFoodMessage("No products with complete nutrition data were found. Try a shorter search, a brand name, or the product barcode.");
+   return;
+  }
   results._products=products;
-  setFoodMessage("Choose the closest match. Nutrition values are taken from the selected database entry.");
- }catch(error){setFoodMessage("Could not reach the food database. Check your connection and try again.");}
- finally{button.disabled=false;button.textContent="SEARCH FOOD DATABASE";}
+  results.innerHTML=products.map((p,i)=>{
+   const m=macroPer100(p);
+   return '<button type="button" class="food-result" data-food-result="'+i+'"><strong>'+escapeHtml(p.product_name)+'</strong><small>'+foodResultLabel(p)+' · per 100 g: '+Math.round(m.calories)+' kcal · P '+m.protein.toFixed(1)+' g · C '+m.carbs.toFixed(1)+' g · F '+m.fat.toFixed(1)+' g</small></button>';
+  }).join("");
+  setFoodMessage("Found "+products.length+" foods with complete nutrition values. Select the exact product or closest match.");
+ }catch(error){
+  console.error("WESTETHICS food database error",error);
+  setFoodMessage("The food database could not be reached. Check your connection and try again.");
+ }finally{
+  button.disabled=false;button.textContent="SEARCH FOOD DATABASE";
+ }
 }
 $("#food-search").addEventListener("click",searchFoodDatabase);
 $("#food-name").addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();searchFoodDatabase();}});
