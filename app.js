@@ -70,7 +70,7 @@ function startInlineSettingEdit(display){
 }
 function bindDashboardEditors(){
  // Make the whole metric tile a reliable tap target, not just the small number.
- $("#today .metric-card, #nutrition .macro-card").forEach(card=>{
+ $$("#today .metric-card, #nutrition .macro-card").forEach(card=>{
   const display=card.querySelector("[data-edit-setting]");
   if(!display)return;
   card.classList.add("editable-metric");
