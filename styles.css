@@ -10,3 +10,10 @@
 button:disabled{opacity:.55;cursor:not-allowed}
 @media(prefers-reduced-motion:no-preference){.tab,.primary-btn,.secondary-btn{transition:color .18s ease,background-color .18s ease,border-color .18s ease}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Data backup controls */
+.backup-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.restore-label{display:inline-flex;align-items:center;cursor:pointer}
+.restore-label input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.backup-note{font-size:10px;color:var(--muted);margin:9px 0 0}
+@media(max-width:420px){.backup-actions>*{width:100%;justify-content:center;text-align:center}}
