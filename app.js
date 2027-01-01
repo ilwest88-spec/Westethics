@@ -108,39 +108,66 @@ function recommendation(name){
  const load=sets[0].weight;
  return {title:sameLoad?`Repeat ${load} kg and build reps`:"Keep your current set-by-set loads",detail:`Last session: ${sets.map(s=>s.weight+" kg × "+s.reps+" (RIR "+s.rir+")").join(" · ")}. Aim to add a controlled rep where possible while staying in the ${min}–${max} range. Keep each set at its current load for now.`,weight:sameLoad?load:null};
 }
-function renderExerciseOptions(){
- const select=$("#exercise-select"), list=allExercises(), old=activeExercise;
- select.innerHTML=list.map(name=>'<option value="'+escapeHtml(name)+'">'+escapeHtml(name)+'</option>').join("");
- activeExercise=list.includes(old)?old:list[0];select.value=activeExercise;
- renderSetRows();renderRecommendation();renderWorkoutHistory();
+function exerciseMarkup(name){
+ const prev=previousSession(name),rec=recommendation(name),[min,max]=rangeFor(name);
+ const sets=prev?prev.sets.map(s=>({weight:s.weight,reps:s.reps,rir:s.rir})):Array.from({length:3},()=>({weight:rec.weight??"",reps:"",rir:2}));
+ const rows=sets.map((s,i)=>'<tr><td>'+(i+1)+'</td><td><input class="inline-weight" type="number" min="0" step="0.5" value="'+(s.weight??"")+'" placeholder="kg" aria-label="'+escapeHtml(name)+' set '+(i+1)+' weight in kilograms"></td><td><input class="inline-reps" type="number" min="1" max="100" step="1" value="'+(s.reps??"")+'" placeholder="'+min+'–'+max+'" aria-label="'+escapeHtml(name)+' set '+(i+1)+' reps"></td><td><select class="inline-rir" aria-label="'+escapeHtml(name)+' set '+(i+1)+' RIR">'+[0,1,2,3,4,5].map(v=>'<option value="'+v+'" '+(Number(s.rir??2)===v?"selected":"")+'>'+v+'</option>').join("")+'</select></td><td><button class="inline-remove-set" type="button" aria-label="Remove set">×</button></td></tr>').join("");
+ const history=[...state.workouts].filter(w=>w.exercise===name).sort((a,b)=>b.date.localeCompare(a.date)||(b.id||0)-(a.id||0)).slice(0,3);
+ return '<div class="exercise-log" data-exercise="'+escapeHtml(name)+'"><div class="exercise-log-head"><div><strong>Log this exercise</strong><small>'+escapeHtml(rec.title)+' · '+escapeHtml(rec.detail)+'</small></div><button type="button" class="inline-toggle secondary-btn">HIDE LOG</button></div><label class="inline-date-label">Session date<input class="inline-date" type="date" value="'+todayKey()+'" max="'+todayKey()+'"></label><div class="set-table-wrap"><table class="set-table"><thead><tr><th>SET</th><th>WEIGHT (KG)</th><th>REPS</th><th>RIR</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div><div class="inline-log-actions"><button type="button" class="inline-add-set secondary-btn">+ ADD SET</button><button type="button" class="inline-save primary-btn">SAVE '+escapeHtml(name.toUpperCase())+'</button></div><p class="inline-message form-message" role="status"></p><div class="inline-history"><b>Recent sessions</b>'+(history.length?history.map(w=>'<small>'+escapeHtml(w.date)+' · '+w.sets.map(s=>s.weight+' kg × '+s.reps+' · RIR '+s.rir).join(' / ')+'</small>').join(""):'<small>No sessions saved yet.</small>')+'</div></div>';
 }
-function renderSetRows(prefill){
- const name=activeExercise, prev=previousSession(name), rec=recommendation(name), [min,max]=rangeFor(name);
- const sets=prefill|| (prev?prev.sets.map(s=>({weight:s.weight,reps:s.reps,rir:s.rir})):Array.from({length:3},()=>({weight:rec.weight??"",reps:"",rir:2})));
- $("#set-rows").innerHTML=sets.map((s,i)=>'<tr><td>'+(i+1)+'</td><td><input aria-label="Set '+(i+1)+' weight in kilograms" class="set-weight" type="number" min="0" step="0.5" value="'+(s.weight??"")+'" placeholder="kg"></td><td><input aria-label="Set '+(i+1)+' reps" class="set-reps" type="number" min="1" max="100" step="1" value="'+(s.reps??"")+'" placeholder="'+min+'–'+max+'"></td><td><select class="set-rir" aria-label="Set '+(i+1)+' reps in reserve">'+[0,1,2,3,4,5].map(v=>'<option value="'+v+'" '+(Number(s.rir??2)===v?"selected":"")+'>'+v+'</option>').join("")+'</select></td><td><button class="remove-set" type="button" aria-label="Remove set">×</button></td></tr>').join("");
- $$("#set-rows .remove-set").forEach(button=>button.addEventListener("click",()=>{if($("#set-rows").children.length>1){button.closest("tr").remove();renumberSets();}}));
+function attachInlineExerciseLogs(){
+ $$("#training .workout li").forEach(li=>{
+  if(li.querySelector(".exercise-log-trigger"))return;
+  const name=li.firstChild?.textContent?.trim().replace(/\\s+/g," ")||li.textContent.trim();
+  if(!name)return;
+  li.dataset.exercise=name;
+  const button=document.createElement("button");button.type="button";button.className="exercise-log-trigger";button.textContent="LOG SETS";
+  const host=document.createElement("div");host.className="exercise-log-host";host.innerHTML=exerciseMarkup(name);host.hidden=true;
+  li.append(button,host);
+ });
 }
-function renumberSets(){$$("#set-rows tr").forEach((row,i)=>row.cells[0].textContent=i+1);}
-function readCurrentSets(){return $$("#set-rows tr").map(row=>({weight:Number(row.querySelector(".set-weight").value),reps:Number(row.querySelector(".set-reps").value),rir:Number(row.querySelector(".set-rir").value)}));}
-function renderRecommendation(){const rec=recommendation(activeExercise);$("#exercise-guidance").innerHTML='<strong>'+escapeHtml(rec.title)+'</strong><p>'+escapeHtml(rec.detail)+'</p><small>Target range: '+rangeFor(activeExercise).join("–")+' reps · controlled technique · usually 2–3 RIR</small>';}
-function renderWorkoutHistory(){
- const items=[...state.workouts].filter(w=>w.exercise===activeExercise).sort((a,b)=>b.date.localeCompare(a.date)||(b.id||0)-(a.id||0)).slice(0,5);
- $("#workout-history-list").innerHTML=items.length?items.map(w=>'<div class="history-entry"><span><b>'+escapeHtml(w.date)+'</b><small>'+w.sets.map(s=>s.weight+' kg × '+s.reps+' · RIR '+s.rir).join(' / ')+'</small></span><span class="history-volume">'+w.sets.reduce((sum,s)=>sum+s.weight*s.reps,0).toLocaleString()+' kg</span></div>').join(""):'<p class="empty-history">No saved sessions for this exercise yet.</p>';
+function refreshInlineLog(name){
+ const li=$$('#training .workout li').find(item=>item.dataset.exercise===name);
+ if(!li)return;
+ const host=li.querySelector(".exercise-log-host"),wasOpen=!host.hidden;
+ host.innerHTML=exerciseMarkup(name);host.hidden=!wasOpen;
 }
-$("#exercise-select").addEventListener("change",()=>{activeExercise=$("#exercise-select").value;renderSetRows();renderRecommendation();renderWorkoutHistory();$("#workout-message").textContent="";});
-$("#add-set").addEventListener("click",()=>{const sets=readCurrentSets();sets.push({weight:sets.at(-1)?.weight??"",reps:"",rir:2});renderSetRows(sets);});
-$("#add-exercise").addEventListener("click",()=>{const field=$("#custom-exercise"),name=field.value.trim();if(!name)return;if(!allExercises().some(x=>x.toLowerCase()===name.toLowerCase()))state.customExercises.push(name);activeExercise=name;if(!saveState()){$("#workout-message").textContent="Unable to save this exercise. Check browser storage settings.";return;}field.value="";renderExerciseOptions();$("#exercise-select").value=activeExercise;});
-$("#save-workout").addEventListener("click",()=>{
- const sets=readCurrentSets(),date=$("#workout-date").value||todayKey();
- if(!date||date>todayKey()){$("#workout-message").textContent="Choose a valid session date that is not in the future.";return;}
- if(!sets.length||sets.some(s=>!Number.isFinite(s.weight)||s.weight<=0||!Number.isInteger(s.reps)||s.reps<1||s.reps>100||!Number.isInteger(s.rir)||s.rir<0||s.rir>5)){
-  $("#workout-message").textContent="Enter a valid weight, reps (1–100) and RIR (0–5) for every set before saving.";return;
+$("#training").addEventListener("click",event=>{
+ const li=event.target.closest(".workout li");if(!li)return;
+ const name=li.dataset.exercise,host=li.querySelector(".exercise-log-host");
+ if(event.target.closest(".exercise-log-trigger")||event.target.closest(".inline-toggle")){
+  host.hidden=!host.hidden;return;
  }
- state.workouts.push({id:Date.now(),date,exercise:activeExercise,sets});
- const saved=saveState();
- if(saved){renderRecommendation();renderWorkoutHistory();$("#workout-message").textContent="Session saved. Your next-session recommendation has been updated.";}
- else $("#workout-message").textContent="Unable to save. Check browser storage settings.";
+ if(event.target.closest(".inline-add-set")){
+  const body=host.querySelector("tbody"),last=body.lastElementChild;
+  const weight=last?.querySelector(".inline-weight")?.value||"";
+  const row=document.createElement("tr"),n=body.children.length+1;
+  row.innerHTML='<td>'+n+'</td><td><input class="inline-weight" type="number" min="0" step="0.5" value="'+weight+'" placeholder="kg"></td><td><input class="inline-reps" type="number" min="1" max="100" placeholder="reps"></td><td><select class="inline-rir">'+[0,1,2,3,4,5].map(v=>'<option value="'+v+'" '+(v===2?"selected":"")+'>'+v+'</option>').join("")+'</select></td><td><button class="inline-remove-set" type="button" aria-label="Remove set">×</button></td>';
+  body.append(row);return;
+ }
+ if(event.target.closest(".inline-remove-set")){
+  const body=host.querySelector("tbody");if(body.children.length>1)event.target.closest("tr").remove();
+  [...body.rows].forEach((row,i)=>row.cells[0].textContent=i+1);return;
+ }
+ if(event.target.closest(".inline-save")){
+  const date=host.querySelector(".inline-date").value;
+  const sets=[...host.querySelectorAll("tbody tr")].map(row=>({weight:Number(row.querySelector(".inline-weight").value),reps:Number(row.querySelector(".inline-reps").value),rir:Number(row.querySelector(".inline-rir").value)}));
+  const message=host.querySelector(".inline-message");
+  if(!date||date>todayKey()){message.textContent="Choose a valid session date that is not in the future.";return;}
+  if(!sets.length||sets.some(s=>!Number.isFinite(s.weight)||s.weight<=0||!Number.isInteger(s.reps)||s.reps<1||s.reps>100||!Number.isInteger(s.rir)||s.rir<0||s.rir>5)){message.textContent="Enter a valid weight, reps (1–100) and RIR (0–5) for every set.";return;}
+  state.workouts.push({id:Date.now(),date,exercise:name,sets});
+  if(saveState()){refreshInlineLog(name);const refreshed=li.querySelector(".inline-message");refreshed.textContent="Saved. Your next-session recommendation is updated."; }else message.textContent="Unable to save. Check browser storage settings.";
+ }
 });
+$("#add-exercise").addEventListener("click",()=>{
+ const field=$("#custom-exercise"),name=field.value.trim();if(!name)return;
+ if(!allExercises().some(x=>x.toLowerCase()===name.toLowerCase()))state.customExercises.push(name);
+ if(!saveState())return;
+ const card=document.createElement("article");card.className="panel workout";
+ card.innerHTML='<div class="workout-top"><span class="day">CUSTOM EXERCISE</span><span class="gold-tag">PERSONALISED</span></div><h3>'+escapeHtml(name)+'</h3><ul><li>'+escapeHtml(name)+' <b>Custom sets</b></li></ul>';
+ $("#training .training-grid").append(card);attachInlineExerciseLogs();field.value="";
+});
+attachInlineExerciseLogs();
 function isPlainObject(value){return value!==null&&typeof value==="object"&&!Array.isArray(value);}
 function validateBackup(data){
  if(!isPlainObject(data)||!isPlainObject(data.checks)||!isPlainObject(data.nutrition)||!Array.isArray(data.checkins)||!Array.isArray(data.workouts)||!Array.isArray(data.customExercises))return false;
