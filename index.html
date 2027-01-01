@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090909">
+  <meta name="description" content="WESTETHICS Personal Training: your 12-week training, nutrition and progress companion.">
+  <title>WESTETHICS | Personal Training</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="WESTETHICS home">
+      <span class="brand-mark">W</span>
+      <span><strong>WESTETHICS</strong><small>PERSONAL TRAINING</small></span>
+    </a>
+    <div class="top-meta"><span class="live-dot"></span><span>YOUR 12-WEEK PROGRAMME</span></div>
+  </header>
+  <main class="shell">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">DISCIPLINE. CONSISTENCY. RESULTS.</p>
+        <h1>Build the <em>stronger</em> version.</h1>
+        <p class="hero-copy">A clear plan. Measurable progress. No guesswork.</p>
+      </div>
+      <div class="week-stamp"><span>PROGRAMME</span><strong>12</strong><span>WEEKS</span></div>
+    </section>
+    <nav class="tabs" aria-label="Main navigation">
+      <button class="tab active" data-tab="today">Today</button>
+      <button class="tab" data-tab="training">Training</button>
+      <button class="tab" data-tab="nutrition">Nutrition</button>
+      <button class="tab" data-tab="progress">Progress</button>
+      <button class="tab" data-tab="weeks">12 Weeks</button>
+    </nav>
+    <section id="today" class="view active">
+      <div class="section-heading"><div><p class="eyebrow">YOUR DAILY DASHBOARD</p><h2>Today’s focus</h2></div><span class="date-label" id="today-date"></span></div>
+      <div class="metric-grid">
+        <article class="metric-card"><span>STARTING WEIGHT</span><strong>93.0 <small>kg</small></strong><p>Baseline</p></article>
+        <article class="metric-card"><span>WAIST</span><strong>100 <small>cm</small></strong><p>Baseline</p></article>
+        <article class="metric-card"><span>CALORIE TARGET</span><strong>2,150</strong><p>Daily guide</p></article>
+        <article class="metric-card"><span>PROTEIN TARGET</span><strong>185 <small>g</small></strong><p>Daily priority</p></article>
+      </div>
+      <div class="two-col">
+        <article class="panel"><div class="panel-head"><div><p class="eyebrow">DAILY STANDARD</p><h3>Non-negotiables</h3></div><span class="gold-tag" id="check-count">0 / 5</span></div>
+          <div class="check-list">
+            <label><input type="checkbox" data-check="water"> <span>Stay on top of hydration</span></label>
+            <label><input type="checkbox" data-check="protein"> <span>Hit protein target</span></label>
+            <label><input type="checkbox" data-check="steps"> <span>Complete daily steps</span></label>
+            <label><input type="checkbox" data-check="movement"> <span>Complete planned training or recovery</span></label>
+            <label><input type="checkbox" data-check="sleep"> <span>Prioritise quality sleep</span></label>
+          </div>
+        </article>
+        <article class="panel focus-panel"><p class="eyebrow">THE PRINCIPLE</p><h3>Progress is built on the days you don’t feel like it.</h3><p>Execute the basics consistently. Adjust based on evidence, not emotion.</p><div class="gold-rule"></div><span class="small-muted">WESTETHICS TRAINING STANDARD</span></article>
+      </div>
+    </section>
+    <section id="training" class="view">
+      <div class="section-heading"><div><p class="eyebrow">STRENGTH & CONDITIONING</p><h2>Training schedule</h2></div><span class="gold-tag">3–4 DAYS / WEEK</span></div>
+      <div class="training-grid">
+        <article class="panel workout"><div class="workout-top"><span class="day">MONDAY</span><span class="gold-tag">UPPER BODY</span></div><h3>Upper strength</h3><ul><li>Barbell or DB bench press <b>4 × 6–10</b></li><li>Chest-supported row <b>4 × 8–12</b></li><li>Incline DB press <b>3 × 8–12</b></li><li>Lat pulldown <b>3 × 10–12</b></li><li>Lateral raise <b>3 × 12–15</b></li><li>Triceps + biceps <b>2–3 × 10–15</b></li></ul></article>
+        <article class="panel workout"><div class="workout-top"><span class="day">WEDNESDAY</span><span class="gold-tag">LOWER BODY</span></div><h3>Lower strength + core</h3><ul><li>Squat or leg press <b>4 × 6–10</b></li><li>Romanian deadlift <b>3 × 8–10</b></li><li>Split squat <b>3 × 8–10 / leg</b></li><li>Leg curl <b>3 × 10–15</b></li><li>Calf raise <b>3 × 12–15</b></li><li>Plank + dead bug <b>3 rounds</b></li></ul></article>
+        <article class="panel workout"><div class="workout-top"><span class="day">FRIDAY</span><span class="gold-tag">FULL BODY</span></div><h3>Full-body volume</h3><ul><li>Trap-bar deadlift <b>3 × 5–8</b></li><li>DB shoulder press <b>3 × 8–10</b></li><li>Seated cable row <b>3 × 10–12</b></li><li>Goblet squat <b>3 × 10–12</b></li><li>Chest fly <b>2 × 12–15</b></li><li>Arms finisher <b>2 rounds</b></li></ul></article>
+      </div>
+      <div class="two-col training-extra"><article class="panel"><p class="eyebrow">CONDITIONING</p><h3>Zone 2 cardio</h3><p>2 sessions per week, 25–40 minutes. Choose incline walking, bike, rower or another sustainable option. Keep the effort conversational.</p></article><article class="panel"><p class="eyebrow">DAILY MOVEMENT</p><h3>Build your steps</h3><p>Current baseline: 5,000–8,000 steps. Build gradually towards a consistent 8,000–10,000 where recovery and schedule allow.</p></article></div>
+    </section>
+    <section id="nutrition" class="view">
+      <div class="section-heading"><div><p class="eyebrow">FUEL WITH INTENTION</p><h2>Nutrition tracker</h2></div><span class="gold-tag">DAILY TARGETS</span></div>
+      <div class="macro-grid">
+        <article class="macro-card"><span>CALORIES</span><strong>2,150</strong><small>kcal target</small></article>
+        <article class="macro-card"><span>PROTEIN</span><strong>185g</strong><small>daily target</small></article>
+        <article class="macro-card"><span>CARBS</span><strong>180g</strong><small>daily target</small></article>
+        <article class="macro-card"><span>FATS</span><strong>76g</strong><small>daily target</small></article>
+      </div>
+      <article class="panel tracker-panel"><div class="panel-head"><div><p class="eyebrow">LOG YOUR INTAKE</p><h3>Today’s nutrition</h3></div><span class="small-muted">Saved on this device</span></div>
+        <form id="nutrition-form" class="tracker-form">
+          <label>Calories consumed<input type="number" min="0" max="10000" id="calories" placeholder="e.g. 1850"></label>
+          <label>Protein (g)<input type="number" min="0" max="1000" id="protein" placeholder="e.g. 160"></label>
+          <label>Carbs (g)<input type="number" min="0" max="1000" id="carbs" placeholder="e.g. 140"></label>
+          <label>Fat (g)<input type="number" min="0" max="1000" id="fat" placeholder="e.g. 60"></label>
+          <button class="primary-btn" type="submit">SAVE DAILY INTAKE</button>
+        </form>
+        <p class="form-message" id="nutrition-message" role="status"></p>
+      </article>
+      <p class="note">Targets are starting estimates, not medical prescriptions. Review the trend over 2–3 weeks and adjust based on weight change, training performance, hunger and recovery. Macro calories may differ slightly due to rounding.</p>
+    </section>
+    <section id="progress" class="view">
+      <div class="section-heading"><div><p class="eyebrow">MEASURE WHAT MATTERS</p><h2>Progress log</h2></div><span class="gold-tag">YOUR HISTORY</span></div>
+      <article class="panel"><p class="eyebrow">ADD A CHECK-IN</p><form id="progress-form" class="tracker-form progress-form"><label>Week<input type="number" id="week" min="1" max="12" value="1" required></label><label>Weight (kg)<input type="number" id="weight" min="30" max="300" step="0.1" placeholder="93.0" required></label><label>Waist (cm)<input type="number" id="waist" min="40" max="200" step="0.5" placeholder="100" required></label><button class="primary-btn" type="submit">ADD CHECK-IN</button></form></article>
+      <article class="panel history-panel"><div class="panel-head"><h3>Check-in history</h3><span class="small-muted">Most recent first</span></div><div class="table-wrap"><table><thead><tr><th>DATE</th><th>WEEK</th><th>WEIGHT</th><th>WAIST</th></tr></thead><tbody id="history-body"><tr><td colspan="4" class="empty">No check-ins yet. Add your first entry above.</td></tr></tbody></table></div></article>
+    </section>
+    <section id="weeks" class="view">
+      <div class="section-heading"><div><p class="eyebrow">THE 12-WEEK ROADMAP</p><h2>Three phases. One direction.</h2></div></div>
+      <div class="phase-grid">
+        <article class="panel phase"><span class="phase-number">01</span><p class="eyebrow">WEEKS 1–4</p><h3>Foundation</h3><p>Establish consistent training, technique, daily movement and a repeatable nutrition routine.</p><ul><li>Track baseline measurements</li><li>Keep 1–3 reps in reserve</li><li>Build step consistency</li><li>Prioritise sleep and recovery</li></ul></article>
+        <article class="panel phase"><span class="phase-number">02</span><p class="eyebrow">WEEKS 5–8</p><h3>Progression</h3><p>Progress reps or load when technique is solid. Keep the calorie deficit manageable.</p><ul><li>Use a training log</li><li>Progressive overload</li><li>Review weekly weight averages</li><li>Adjust cardio gradually</li></ul></article>
+        <article class="panel phase"><span class="phase-number">03</span><p class="eyebrow">WEEKS 9–12</p><h3>Refinement</h3><p>Protect performance and recovery while refining habits and assessing the results.</p><ul><li>Maintain lifting intensity</li><li>Monitor fatigue and hunger</li><li>Review waist and weight trends</li><li>Plan the next training block</li></ul></article>
+      </div>
+      <article class="panel principles"><p class="eyebrow">THE WESTETHICS METHOD</p><h3>Consistency beats intensity you cannot sustain.</h3><p>Use weekly averages rather than reacting to one weigh-in. If performance, sleep or recovery deteriorates, reassess the deficit and training load. Visible abs depend on individual body-fat distribution and cannot be guaranteed by a fixed deadline.</p></article>
+    </section>
+    <footer><span>WESTETHICS</span><span>PERSONAL TRAINING · BUILT ON DISCIPLINE</span></footer>
+  </main>
+</body>
+</html>
