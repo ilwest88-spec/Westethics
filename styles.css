@@ -4,3 +4,9 @@
 
 /* Weekly weigh-in and weight-change dashboard */
 .weigh-in-tip{font-size:12px;color:var(--muted);margin:7px 0}.progress-form{grid-template-columns:repeat(4,1fr)}.weigh-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}.weigh-summary .metric-card strong{font-size:25px}.weight-loss{color:#8fc49a!important}.weight-gain{color:#d99a86!important}.weight-neutral{color:var(--gold2)!important}@media(max-width:760px){.weigh-summary{grid-template-columns:repeat(2,1fr)}.progress-form{grid-template-columns:repeat(2,1fr)}}@media(max-width:420px){.progress-form{grid-template-columns:1fr}.weigh-summary{grid-template-columns:repeat(2,1fr)}}
+
+/* Accessibility and interaction polish */
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+button:disabled{opacity:.55;cursor:not-allowed}
+@media(prefers-reduced-motion:no-preference){.tab,.primary-btn,.secondary-btn{transition:color .18s ease,background-color .18s ease,border-color .18s ease}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
