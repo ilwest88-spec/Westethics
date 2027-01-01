@@ -47,7 +47,7 @@ function renderHistory(){
  const latest=items[items.length-1],previous=items.length>1?items[items.length-2]:null,first=items[0];
  $("#previous-weight").textContent=previous?previous.weight.toFixed(1)+" kg":"—";
  $("#current-weight").textContent=latest.weight.toFixed(1)+" kg";
- if(previous){const change= signedWeightChange(latest.weight-previous.weight);$("#weekly-change").textContent=change.label;$("#weekly-change").className=change.cls;$("#weekly-change-note").textContent=change.word+" since previous weigh-in";}else{$("#weekly-change").textContent="—";$("#weekly-change").className="";$("#weekly-change-note").textContent="Your next weigh-in gives the first comparison";}
+ if(previous){const change= signedWeightChange(latest.weight-previous.weight);$("#weekly-change").textContent=change.label;$("#weekly-change").className=change.cls;const days=Math.round((new Date(latest.date+"T12:00:00")-new Date(previous.date+"T12:00:00"))/86400000);$("#weekly-change-note").textContent=change.word+" over "+days+" day"+(days===1?"":"s");}else{$("#weekly-change").textContent="—";$("#weekly-change").className="";$("#weekly-change-note").textContent="Your next weigh-in gives the first comparison";}
  const total=signedWeightChange(latest.weight-first.weight);$("#total-change").textContent=total.label;$("#total-change").className=total.cls;$("#total-change-note").textContent=total.word+" since first weigh-in";
  body.innerHTML=[...items].reverse().map((item,reverseIndex)=>{const index=items.length-1-reverseIndex,prev=index>0?items[index-1]:null;const change=prev?signedWeightChange(item.weight-prev.weight):null;return '<tr><td>'+escapeHtml(item.date||"—")+'</td><td>Week '+item.week+'</td><td>'+item.weight.toFixed(1)+' kg</td><td class="'+(change?change.cls:"")+'">'+(change?change.word+" "+change.label:"Baseline")+'</td><td>'+(Number.isFinite(item.waist)?item.waist.toFixed(1)+" cm":"—")+'</td></tr>';}).join("");
 }
@@ -77,7 +77,7 @@ const EXERCISES = [
 let activeExercise = "";
 function allExercises(){return [...EXERCISES.map(x=>x[0]),...state.customExercises].filter((v,i,a)=>a.indexOf(v)===i).sort((a,b)=>a.localeCompare(b));}
 function rangeFor(name){return EXERCISES.find(x=>x[0]===name)?.slice(1)||[8,12];}
-function previousSession(name){return [...state.workouts].filter(w=>w.exercise===name).sort((a,b)=>b.date.localeCompare(a.date))[0]||null;}
+function previousSession(name){return [...state.workouts].filter(w=>w.exercise===name).sort((a,b)=>b.date.localeCompare(a.date)||(b.id||0)-(a.id||0))[0]||null;}
 function recommendation(name){
  const prev=previousSession(name), [min,max]=rangeFor(name);
  if(!prev)return {title:"First session: establish your baseline",detail:`Choose a load you can lift for ${min}–${max} controlled reps while keeping about 2–3 reps in reserve. Record every working set.`,weight:null};
@@ -90,9 +90,9 @@ function recommendation(name){
   const next=Math.round((sets[0].weight+increment)*10)/10;
   return {title:`Progression suggested: ${next} kg`,detail:`Last time you completed all logged sets at ${sets[0].weight} kg for at least ${max} reps with 2+ reps in reserve. Increase by ${increment} kg and build reps again within ${min}–${max}.`,weight:next};
  }
- const topCount=sets.filter(s=>s.reps>=max&&s.rir>=2).length;
+ const sameLoad=sets.every(s=>s.weight===sets[0].weight);
  const load=sets[0].weight;
- return {title:`Repeat ${load} kg and build reps`,detail:`Last session: ${sets.map(s=>s.weight+" kg × "+s.reps+" (RIR "+s.rir+")").join(" · ")}. Aim for one more good rep on one or more sets while staying in the ${min}–${max} range. Keep the load steady for now.`,weight:load};
+ return {title:sameLoad?`Repeat ${load} kg and build reps`:"Keep your current set-by-set loads",detail:`Last session: ${sets.map(s=>s.weight+" kg × "+s.reps+" (RIR "+s.rir+")").join(" · ")}. Aim to add a controlled rep where possible while staying in the ${min}–${max} range. Keep each set at its current load for now.`,weight:sameLoad?load:null};
 }
 function renderExerciseOptions(){
  const select=$("#exercise-select"), list=allExercises(), old=activeExercise;
@@ -110,7 +110,7 @@ function renumberSets(){$$("#set-rows tr").forEach((row,i)=>row.cells[0].textCon
 function readCurrentSets(){return $$("#set-rows tr").map(row=>({weight:Number(row.querySelector(".set-weight").value),reps:Number(row.querySelector(".set-reps").value),rir:Number(row.querySelector(".set-rir").value)}));}
 function renderRecommendation(){const rec=recommendation(activeExercise);$("#exercise-guidance").innerHTML='<strong>'+escapeHtml(rec.title)+'</strong><p>'+escapeHtml(rec.detail)+'</p><small>Target range: '+rangeFor(activeExercise).join("–")+' reps · controlled technique · usually 2–3 RIR</small>';}
 function renderWorkoutHistory(){
- const items=[...state.workouts].filter(w=>w.exercise===activeExercise).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+ const items=[...state.workouts].filter(w=>w.exercise===activeExercise).sort((a,b)=>b.date.localeCompare(a.date)||(b.id||0)-(a.id||0)).slice(0,5);
  $("#workout-history-list").innerHTML=items.length?items.map(w=>'<div class="history-entry"><span><b>'+escapeHtml(w.date)+'</b><small>'+w.sets.map(s=>s.weight+' kg × '+s.reps+' · RIR '+s.rir).join(' / ')+'</small></span><span class="history-volume">'+w.sets.reduce((sum,s)=>sum+s.weight*s.reps,0).toLocaleString()+' kg</span></div>').join(""):'<p class="empty-history">No saved sessions for this exercise yet.</p>';
 }
 $("#exercise-select").addEventListener("change",()=>{activeExercise=$("#exercise-select").value;renderSetRows();renderRecommendation();renderWorkoutHistory();$("#workout-message").textContent="";});
