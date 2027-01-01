@@ -79,3 +79,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .exercise-name-trigger{appearance:none;-webkit-appearance:none;display:inline-block;background:transparent;border:0;border-bottom:1px dashed #8a7040;padding:7px 5px 7px 0;margin:-7px 0 -7px 0;color:inherit;font:inherit;text-align:left;cursor:pointer;touch-action:manipulation}
 .exercise-name-trigger::after{content:"  ✎";font:12px Arial,sans-serif;color:var(--gold2)}
 .exercise-log-host[hidden]{display:none!important}
+
+/* iPhone-friendly direct edit controls */
+.metric-card strong[data-edit-setting],.macro-card strong[data-edit-setting]{display:inline-flex;align-items:center;min-height:48px;min-width:100px;padding:4px 10px 6px 0;touch-action:manipulation;cursor:pointer}
+.metric-card strong[data-edit-setting]::after,.macro-card strong[data-edit-setting]::after{content:"✎";font:14px Arial,sans-serif;color:var(--gold2);margin-left:8px}
+.exercise-name-trigger{min-height:40px;padding:8px 8px 8px 0;touch-action:manipulation}
