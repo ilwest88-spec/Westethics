@@ -39,26 +39,11 @@
     <section id="today" class="view active" role="tabpanel" aria-labelledby="tab-today">
       <div class="section-heading"><div><p class="eyebrow">YOUR DAILY DASHBOARD</p><h2>Today’s focus</h2></div><span class="date-label" id="today-date"></span></div>
       <div class="metric-grid">
-        <article class="metric-card"><span>STARTING WEIGHT</span><strong id="dash-start-weight">93.0 <small>kg</small></strong><p>Baseline</p></article>
-        <article class="metric-card"><span>WAIST</span><strong id="dash-waist">100 <small>cm</small></strong><p>Baseline</p></article>
-        <article class="metric-card"><span>CALORIE TARGET</span><strong id="dash-calories">2,150</strong><p>Daily guide</p></article>
-        <article class="metric-card"><span>PROTEIN TARGET</span><strong id="dash-protein">185 <small>g</small></strong><p>Daily priority</p></article>
+        <article class="metric-card"><span>STARTING WEIGHT</span><strong id="dash-start-weight" data-edit-setting="startWeight" role="button" tabindex="0" title="Tap to edit">93.0 <small>kg</small></strong><p>Baseline</p></article>
+        <article class="metric-card"><span>WAIST</span><strong id="dash-waist" data-edit-setting="waist" role="button" tabindex="0" title="Tap to edit">100 <small>cm</small></strong><p>Baseline</p></article>
+        <article class="metric-card"><span>CALORIE TARGET</span><strong id="dash-calories" data-edit-setting="calories" role="button" tabindex="0" title="Tap to edit">2,150</strong><p>Daily guide</p></article>
+        <article class="metric-card"><span>PROTEIN TARGET</span><strong id="dash-protein" data-edit-setting="protein" role="button" tabindex="0" title="Tap to edit">185 <small>g</small></strong><p>Daily priority</p></article>
       </div>
-      <div class="settings-launch-row"><span class="small-muted">Update your personal measurements and daily targets.</span><button type="button" class="secondary-btn" id="open-settings">EDIT PROFILE & TARGETS</button></div>
-      <dialog class="settings-modal" id="settings-modal" aria-labelledby="settings-modal-title">
-        <div class="modal-head"><div><p class="eyebrow">YOUR PROGRAMME SETTINGS</p><h3 id="settings-modal-title">Edit your details</h3></div><button type="button" class="modal-close" id="close-settings" aria-label="Close settings">×</button></div>
-        <p class="modal-intro">Update your baseline measurements and daily nutrition targets. Changes will update the dashboard and Nutrition section.</p>
-        <form id="settings-form" class="tracker-form settings-form">
-          <label>Starting weight (kg)<input id="setting-start-weight" type="number" min="30" max="300" step="0.1" required></label>
-          <label>Starting waist (cm)<input id="setting-waist" type="number" min="40" max="200" step="0.5" required></label>
-          <label>Calories (kcal)<input id="setting-calories" type="number" min="500" max="10000" step="1" required></label>
-          <label>Protein (g)<input id="setting-protein" type="number" min="0" max="1000" step="1" required></label>
-          <label>Carbs (g)<input id="setting-carbs" type="number" min="0" max="1000" step="1" required></label>
-          <label>Fat (g)<input id="setting-fat" type="number" min="0" max="1000" step="1" required></label>
-          <button class="primary-btn" type="submit">SAVE CHANGES</button>
-        </form>
-        <p class="form-message" id="settings-message" role="status"></p>
-      </dialog>
       <div class="two-col">
         <article class="panel"><div class="panel-head"><div><p class="eyebrow">DAILY STANDARD</p><h3>Non-negotiables</h3></div><span class="gold-tag" id="check-count">0 / 5</span></div>
           <div class="check-list">
@@ -89,10 +74,10 @@
     <section id="nutrition" class="view" role="tabpanel" aria-labelledby="tab-nutrition">
       <div class="section-heading"><div><p class="eyebrow">FUEL WITH INTENTION</p><h2>Nutrition tracker</h2></div><span class="gold-tag">DAILY TARGETS</span></div>
       <div class="macro-grid">
-        <article class="macro-card"><span>CALORIES</span><strong id="macro-calories">2,150</strong><small>kcal target</small></article>
-        <article class="macro-card"><span>PROTEIN</span><strong id="macro-protein">185g</strong><small>daily target</small></article>
-        <article class="macro-card"><span>CARBS</span><strong id="macro-carbs">180g</strong><small>daily target</small></article>
-        <article class="macro-card"><span>FATS</span><strong id="macro-fat">76g</strong><small>daily target</small></article>
+        <article class="macro-card"><span>CALORIES</span><strong id="macro-calories" data-edit-setting="calories" role="button" tabindex="0" title="Tap to edit">2,150</strong><small>kcal target</small></article>
+        <article class="macro-card"><span>PROTEIN</span><strong id="macro-protein" data-edit-setting="protein" role="button" tabindex="0" title="Tap to edit">185g</strong><small>daily target</small></article>
+        <article class="macro-card"><span>CARBS</span><strong id="macro-carbs" data-edit-setting="carbs" role="button" tabindex="0" title="Tap to edit">180g</strong><small>daily target</small></article>
+        <article class="macro-card"><span>FATS</span><strong id="macro-fat" data-edit-setting="fat" role="button" tabindex="0" title="Tap to edit">76g</strong><small>daily target</small></article>
       </div>
       <article class="panel tracker-panel"><div class="panel-head"><div><p class="eyebrow">LOG YOUR INTAKE</p><h3>Today’s nutrition</h3></div><span class="small-muted">Saved on this device</span></div>
         <form id="nutrition-form" class="tracker-form">
