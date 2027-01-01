@@ -346,6 +346,21 @@ $("#progress-form").addEventListener("submit",event=>{
  if(saved){$("#weight").value="";$("#waist").value="";$("#week").value=Math.min(12,week+1);$("#checkin-date").value=todayKey();}
 });
 
+/* Workout session and rest timers */
+let workoutStart=0,workoutElapsed=0,workoutTick=null,restTick=null,restLeft=120,workoutIsPaused=false;
+const timerFormat=n=>String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
+function updateWorkoutClock(){const elapsed=workoutElapsed+(workoutStart&&!workoutIsPaused?Math.floor((Date.now()-workoutStart)/1000):0);$("#session-elapsed").textContent=timerFormat(elapsed);}
+function beginWorkout(){if(workoutTick)return;workoutStart=Date.now();workoutIsPaused=false;$("#session-status").textContent="IN PROGRESS";$("#session-start").disabled=true;$("#session-pause").disabled=false;$("#session-finish").disabled=false;workoutTick=setInterval(updateWorkoutClock,500);}
+$("#session-start").addEventListener("click",beginWorkout);
+$("#session-pause").addEventListener("click",()=>{if(!workoutIsPaused){workoutElapsed+=Math.floor((Date.now()-workoutStart)/1000);workoutStart=0;workoutIsPaused=true;clearInterval(workoutTick);workoutTick=null;$("#session-pause").textContent="RESUME";$("#session-status").textContent="PAUSED";updateWorkoutClock();}else{beginWorkout();$("#session-pause").textContent="PAUSE";}});
+$("#session-finish").addEventListener("click",()=>{if(workoutStart&&!workoutIsPaused)workoutElapsed+=Math.floor((Date.now()-workoutStart)/1000);clearInterval(workoutTick);workoutTick=null;workoutStart=0;workoutIsPaused=false;updateWorkoutClock();$("#session-status").textContent="COMPLETED";$("#session-start").disabled=false;$("#session-pause").disabled=true;$("#session-finish").disabled=true;$("#session-pause").textContent="PAUSE";});
+function paintRest(){ $("#rest-countdown").textContent=timerFormat(restLeft);}
+function startRestTimer(seconds){clearInterval(restTick);restLeft=seconds;paintRest();restTick=setInterval(()=>{restLeft=Math.max(0,restLeft-1);paintRest();if(!restLeft){clearInterval(restTick);restTick=null;if(navigator.vibrate)navigator.vibrate([200,100,200]);}},1000);}
+$(".rest-start").forEach(button=>button.addEventListener("click",()=>startRestTimer(Number(button.dataset.seconds))));
+$("#rest-stop").addEventListener("click",()=>{clearInterval(restTick);restTick=null;restLeft=0;paintRest();});
+function updateTrainingStats(){const entries=state.workouts.filter(w=>w.date===todayKey()),names=new Set(entries.map(w=>w.exercise)),sets=entries.flatMap(w=>w.sets||[]),volume=sets.reduce((sum,s)=>sum+(Number(s.weight)||0)*(Number(s.reps)||0),0);$("#session-exercise-count").textContent=names.size;$("#session-set-count").textContent=sets.length;$("#session-volume").textContent=Math.round(volume).toLocaleString()+" kg";}
+updateTrainingStats();
+
 // Exercise logging and evidence-informed double progression.
 const EXERCISES = [
  ["Barbell bench press",6,10],["Dumbbell bench press",6,10],["Chest-supported row",8,12],["Incline dumbbell press",8,12],["Lat pulldown",10,12],["Lateral raise",12,15],["Triceps extension",10,15],["Biceps curl",10,15],
