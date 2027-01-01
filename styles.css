@@ -84,3 +84,23 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .metric-card strong[data-edit-setting],.macro-card strong[data-edit-setting]{display:inline-flex;align-items:center;min-height:48px;min-width:100px;padding:4px 10px 6px 0;touch-action:manipulation;cursor:pointer}
 .metric-card strong[data-edit-setting]::after,.macro-card strong[data-edit-setting]::after{content:"✎";font:14px Arial,sans-serif;color:var(--gold2);margin-left:8px}
 .exercise-name-trigger{min-height:40px;padding:8px 8px 8px 0;touch-action:manipulation}
+
+/* Clear, dependable inline-edit affordances */
+.editable-metric{cursor:pointer;position:relative}
+.editable-metric:hover{border-color:var(--gold)}
+.editable-metric:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+.inline-setting-input{display:block;width:100%;max-width:180px;background:#090909;border:1px solid var(--gold);color:var(--gold2);padding:7px 8px;font:600 24px 'Playfair Display',serif}
+.exercise-name-trigger{display:inline-block;background:transparent;border:0;padding:0;color:inherit;text-align:left;font:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:#75613a;text-underline-offset:4px}
+.exercise-name-trigger:hover,.exercise-name-trigger:focus-visible{color:var(--gold2)}
+.exercise-log-host[hidden]{display:none}
+.exercise-log{margin-top:12px;padding:14px;background:#0d0d0d;border:1px solid var(--line)}
+.exercise-log-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.exercise-log-head strong,.exercise-log-head small{display:block}
+.exercise-log-head strong{color:var(--gold2);font-size:11px;letter-spacing:1px;text-transform:uppercase}
+.exercise-log-head small{color:var(--muted);font-size:10px;margin-top:5px;line-height:1.5}
+.inline-date-label{display:grid;gap:6px;max-width:220px;color:var(--muted);font-size:10px;margin:12px 0}
+.inline-date-label input{background:#090909;border:1px solid #393327;color:var(--text);padding:9px;font:12px var(--font)}
+.inline-log-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.inline-history{display:grid;gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.inline-history b{font-size:10px;color:var(--gold2);letter-spacing:1px;text-transform:uppercase}
+.inline-history small{font-size:10px;color:var(--muted)}
