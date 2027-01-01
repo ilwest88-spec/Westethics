@@ -193,3 +193,21 @@ button,input,select,textarea{font:inherit;max-width:100%}
  .backup-actions>*{min-width:0}
  footer span{overflow-wrap:anywhere}
 }
+
+
+/* Prevent iOS Safari auto-zoom when editing form fields */
+@media (max-width: 760px) {
+  input,
+  select,
+  textarea,
+  .tracker-form input,
+  .logger-controls input,
+  .logger-controls select,
+  .set-table input,
+  .set-table select,
+  .inline-date-label input,
+  .custom-exercise-row input,
+  .food-form input {
+    font-size: 16px !important;
+  }
+}
