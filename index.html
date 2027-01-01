@@ -29,14 +29,14 @@
       </div>
       <div class="week-stamp"><span>PROGRAMME</span><strong>12</strong><span>WEEKS</span></div>
     </section>
-    <nav class="tabs" aria-label="Main navigation">
-      <button class="tab active" data-tab="today">Today</button>
-      <button class="tab" data-tab="training">Training</button>
-      <button class="tab" data-tab="nutrition">Nutrition</button>
-      <button class="tab" data-tab="progress">Progress</button>
-      <button class="tab" data-tab="weeks">12 Weeks</button>
+    <nav class="tabs" role="tablist" aria-label="Main navigation">
+      <button class="tab active" role="tab" aria-selected="true" aria-controls="today" id="tab-today" data-tab="today">Today</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="training" id="tab-training" data-tab="training">Training</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="nutrition" id="tab-nutrition" data-tab="nutrition">Nutrition</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="progress" id="tab-progress" data-tab="progress">Progress</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="weeks" id="tab-weeks" data-tab="weeks">12 Weeks</button>
     </nav>
-    <section id="today" class="view active">
+    <section id="today" class="view active" role="tabpanel" aria-labelledby="tab-today">
       <div class="section-heading"><div><p class="eyebrow">YOUR DAILY DASHBOARD</p><h2>Today’s focus</h2></div><span class="date-label" id="today-date"></span></div>
       <div class="metric-grid">
         <article class="metric-card"><span>STARTING WEIGHT</span><strong>93.0 <small>kg</small></strong><p>Baseline</p></article>
@@ -57,7 +57,7 @@
         <article class="panel focus-panel"><p class="eyebrow">THE PRINCIPLE</p><h3>Progress is built on the days you don’t feel like it.</h3><p>Execute the basics consistently. Adjust based on evidence, not emotion.</p><div class="gold-rule"></div><span class="small-muted">WESTETHICS TRAINING STANDARD</span></article>
       </div>
     </section>
-    <section id="training" class="view">
+    <section id="training" class="view" role="tabpanel" aria-labelledby="tab-training">
       <div class="section-heading"><div><p class="eyebrow">STRENGTH & CONDITIONING</p><h2>Training schedule</h2></div><span class="gold-tag">3–4 DAYS / WEEK</span></div>
       <div class="training-grid">
         <article class="panel workout"><div class="workout-top"><span class="day">MONDAY</span><span class="gold-tag">UPPER BODY</span></div><h3>Upper strength</h3><ul><li>Barbell or DB bench press <b>4 × 6–10</b></li><li>Chest-supported row <b>4 × 8–12</b></li><li>Incline DB press <b>3 × 8–12</b></li><li>Lat pulldown <b>3 × 10–12</b></li><li>Lateral raise <b>3 × 12–15</b></li><li>Triceps + biceps <b>2–3 × 10–15</b></li></ul></article>
@@ -81,7 +81,7 @@
       </article>
       <div class="two-col training-extra"><article class="panel"><p class="eyebrow">CONDITIONING</p><h3>Zone 2 cardio</h3><p>2 sessions per week, 25–40 minutes. Choose incline walking, bike, rower or another sustainable option. Keep the effort conversational.</p></article><article class="panel"><p class="eyebrow">DAILY MOVEMENT</p><h3>Build your steps</h3><p>Current baseline: 5,000–8,000 steps. Build gradually towards a consistent 8,000–10,000 where recovery and schedule allow.</p></article></div>
     </section>
-    <section id="nutrition" class="view">
+    <section id="nutrition" class="view" role="tabpanel" aria-labelledby="tab-nutrition">
       <div class="section-heading"><div><p class="eyebrow">FUEL WITH INTENTION</p><h2>Nutrition tracker</h2></div><span class="gold-tag">DAILY TARGETS</span></div>
       <div class="macro-grid">
         <article class="macro-card"><span>CALORIES</span><strong>2,150</strong><small>kcal target</small></article>
@@ -101,7 +101,7 @@
       </article>
       <p class="note">Targets are starting estimates, not medical prescriptions. Review the trend over 2–3 weeks and adjust based on weight change, training performance, hunger and recovery. Macro calories may differ slightly due to rounding.</p>
     </section>
-    <section id="progress" class="view">
+    <section id="progress" class="view" role="tabpanel" aria-labelledby="tab-progress">
       <div class="section-heading"><div><p class="eyebrow">MEASURE WHAT MATTERS</p><h2>Progress log</h2></div><span class="gold-tag">YOUR HISTORY</span></div>
       <article class="panel"><p class="eyebrow">WEEKLY WEIGH-IN</p><h3>Record your weekly check-in</h3><p class="weigh-in-tip">Weigh yourself once a week under similar conditions, ideally in the morning after using the bathroom and before eating.</p><form id="progress-form" class="tracker-form progress-form"><label>Programme week<input type="number" id="week" min="1" max="12" value="1" required></label><label>Weigh-in date<input type="date" id="checkin-date" required></label><label>Weight (kg)<input type="number" id="weight" min="30" max="300" step="0.1" placeholder="93.0" required></label><label>Waist (cm) · optional<input type="number" id="waist" min="40" max="200" step="0.5" placeholder="100"></label><button class="primary-btn" type="submit">SAVE WEEKLY WEIGH-IN</button></form><p class="form-message" id="checkin-message" role="status"></p></article>
       <div class="weigh-summary" id="weigh-summary">
@@ -110,9 +110,9 @@
         <article class="metric-card"><span>TOTAL CHANGE</span><strong id="total-change">—</strong><p id="total-change-note">Compared with first weigh-in</p></article>
         <article class="metric-card"><span>CURRENT WEIGHT</span><strong id="current-weight">—</strong><p>Latest recorded weight</p></article>
       </div>
-      <article class="panel history-panel"><div class="panel-head"><h3>Weekly weight history</h3><span class="small-muted">Most recent first · kg</span></div><div class="table-wrap"><table><thead><tr><th>DATE</th><th>WEEK</th><th>WEIGHT</th><th>WEEKLY CHANGE</th><th>WAIST</th></tr></thead><tbody id="history-body"><tr><td colspan="5" class="empty">No check-ins yet. Add your first entry above.</td></tr></tbody></table></div></article>
+      <article class="panel history-panel"><div class="panel-head"><h3>Weekly weight history</h3><span class="small-muted">Most recent first · kg</span></div><div class="table-wrap"><table><thead><tr><th>DATE</th><th>WEEK</th><th>WEIGHT</th><th>CHANGE VS PRIOR</th><th>WAIST</th></tr></thead><tbody id="history-body"><tr><td colspan="5" class="empty">No check-ins yet. Add your first entry above.</td></tr></tbody></table></div></article>
     </section>
-    <section id="weeks" class="view">
+    <section id="weeks" class="view" role="tabpanel" aria-labelledby="tab-weeks">
       <div class="section-heading"><div><p class="eyebrow">THE 12-WEEK ROADMAP</p><h2>Three phases. One direction.</h2></div></div>
       <div class="phase-grid">
         <article class="panel phase"><span class="phase-number">01</span><p class="eyebrow">WEEKS 1–4</p><h3>Foundation</h3><p>Establish consistent training, technique, daily movement and a repeatable nutrition routine.</p><ul><li>Track baseline measurements</li><li>Keep 1–3 reps in reserve</li><li>Build step consistency</li><li>Prioritise sleep and recovery</li></ul></article>
