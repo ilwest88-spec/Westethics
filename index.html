@@ -44,8 +44,10 @@
         <article class="metric-card"><span>CALORIE TARGET</span><strong id="dash-calories">2,150</strong><p>Daily guide</p></article>
         <article class="metric-card"><span>PROTEIN TARGET</span><strong id="dash-protein">185 <small>g</small></strong><p>Daily priority</p></article>
       </div>
-      <article class="panel target-settings">
-        <div class="panel-head"><div><p class="eyebrow">YOUR PROGRAMME SETTINGS</p><h3>Edit your targets and baseline</h3></div><span class="gold-tag">EDITABLE</span></div>
+      <div class="settings-launch-row"><span class="small-muted">Update your personal measurements and daily targets.</span><button type="button" class="secondary-btn" id="open-settings">EDIT PROFILE & TARGETS</button></div>
+      <dialog class="settings-modal" id="settings-modal" aria-labelledby="settings-modal-title">
+        <div class="modal-head"><div><p class="eyebrow">YOUR PROGRAMME SETTINGS</p><h3 id="settings-modal-title">Edit your details</h3></div><button type="button" class="modal-close" id="close-settings" aria-label="Close settings">×</button></div>
+        <p class="modal-intro">Update your baseline measurements and daily nutrition targets. Changes will update the dashboard and Nutrition section.</p>
         <form id="settings-form" class="tracker-form settings-form">
           <label>Starting weight (kg)<input id="setting-start-weight" type="number" min="30" max="300" step="0.1" required></label>
           <label>Starting waist (cm)<input id="setting-waist" type="number" min="40" max="200" step="0.5" required></label>
@@ -53,10 +55,10 @@
           <label>Protein (g)<input id="setting-protein" type="number" min="0" max="1000" step="1" required></label>
           <label>Carbs (g)<input id="setting-carbs" type="number" min="0" max="1000" step="1" required></label>
           <label>Fat (g)<input id="setting-fat" type="number" min="0" max="1000" step="1" required></label>
-          <button class="primary-btn" type="submit">SAVE PROGRAMME SETTINGS</button>
+          <button class="primary-btn" type="submit">SAVE CHANGES</button>
         </form>
         <p class="form-message" id="settings-message" role="status"></p>
-      </article>
+      </dialog>
       <div class="two-col">
         <article class="panel"><div class="panel-head"><div><p class="eyebrow">DAILY STANDARD</p><h3>Non-negotiables</h3></div><span class="gold-tag" id="check-count">0 / 5</span></div>
           <div class="check-list">
