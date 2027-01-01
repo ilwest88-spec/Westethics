@@ -54,7 +54,7 @@ function startInlineSettingEdit(display){
  if(display.querySelector("input"))return;
  const key=display.dataset.editSetting,[min,max,step]=settingLimits[key],old=state.settings[key];
  const input=document.createElement("input");input.type="number";input.min=min;input.max=max;input.step=step;input.value=old;input.className="inline-setting-input";input.setAttribute("aria-label","Edit "+key);
- display.replaceChildren(input);input.focus();input.select();
+ display.replaceChildren(input);input.focus();
  let finished=false;
  const finish=save=>{
   if(finished)return;finished=true;
@@ -169,7 +169,7 @@ function attachInlineExerciseLogs(){
   const host=document.createElement("div");host.className="exercise-log-host";host.hidden=true;host.innerHTML=exerciseMarkup(name);
   if(firstText)firstText.replaceWith(trigger);else li.prepend(trigger);
   li.append(host);
-  trigger.addEventListener("click",()=>{host.hidden=!host.hidden;});
+  trigger.addEventListener("click",()=>{host.hidden=!host.hidden;if(!host.hidden){const first=host.querySelector(".inline-weight");if(first)first.focus();}});
  });
 }
 function refreshInlineLog(name){
