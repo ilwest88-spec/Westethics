@@ -15,9 +15,6 @@ function saveState(){
  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));return true;}
  catch(error){console.error("WESTETHICS storage error",error);return false;}
 }
-function announceStorageFailure(target){
- if(!saveState()) target.textContent="Unable to save: browser storage may be full or disabled. Export/backup your data before closing this page.";
-}
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 $("#today-date").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"});
@@ -42,7 +39,7 @@ $$(".tab").forEach((button,index,buttons)=>{
 $(".tab.active").tabIndex=0;
 $$(".tab:not(.active)").forEach(button=>button.tabIndex=-1);
 function renderChecks(){const checks=state.checks[todayKey()]||{};$$("[data-check]").forEach(input=>input.checked=!!checks[input.dataset.check]);const count=Object.values(checks).filter(Boolean).length;$("#check-count").textContent=count+" / 5";}
-$$("[data-check]").forEach(input=>input.addEventListener("change",()=>{state.checks[todayKey()]={...(state.checks[todayKey()]||{}),[input.dataset.check]:input.checked};saveState();renderChecks()}));
+$("[data-check]").forEach(input=>input.addEventListener("change",()=>{state.checks[todayKey()]={...(state.checks[todayKey()]||{}),[input.dataset.check]:input.checked};if(saveState())renderChecks();else $("#check-count").textContent="NOT SAVED";}));
 function renderNutrition(){const data=state.nutrition[todayKey()]||{};["calories","protein","carbs","fat"].forEach(key=>$("#"+key).value=data[key]??"");}
 $("#nutrition-form").addEventListener("submit",event=>{
  event.preventDefault();
@@ -132,7 +129,7 @@ function renderWorkoutHistory(){
 }
 $("#exercise-select").addEventListener("change",()=>{activeExercise=$("#exercise-select").value;renderSetRows();renderRecommendation();renderWorkoutHistory();$("#workout-message").textContent="";});
 $("#add-set").addEventListener("click",()=>{const sets=readCurrentSets();sets.push({weight:sets.at(-1)?.weight??"",reps:"",rir:2});renderSetRows(sets);});
-$("#add-exercise").addEventListener("click",()=>{const field=$("#custom-exercise"),name=field.value.trim();if(!name)return;if(!allExercises().some(x=>x.toLowerCase()===name.toLowerCase()))state.customExercises.push(name);activeExercise=name;saveState();field.value="";renderExerciseOptions();$("#exercise-select").value=activeExercise;});
+$("#add-exercise").addEventListener("click",()=>{const field=$("#custom-exercise"),name=field.value.trim();if(!name)return;if(!allExercises().some(x=>x.toLowerCase()===name.toLowerCase()))state.customExercises.push(name);activeExercise=name;if(!saveState()){$("#workout-message").textContent="Unable to save this exercise. Check browser storage settings.";return;}field.value="";renderExerciseOptions();$("#exercise-select").value=activeExercise;});
 $("#save-workout").addEventListener("click",()=>{
  const sets=readCurrentSets(),date=$("#workout-date").value||todayKey();
  if(!date||date>todayKey()){$("#workout-message").textContent="Choose a valid session date that is not in the future.";return;}
