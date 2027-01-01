@@ -3,11 +3,11 @@ const todayKey = () => {
  const now = new Date();
  return [now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
 };
-const defaultState = {checks:{},nutrition:{},checkins:[],workouts:[],customExercises:[]};
+const defaultState = {checks:{},nutrition:{},checkins:[],workouts:[],customExercises:[],settings:{startWeight:93,waist:100,calories:2150,protein:185,carbs:180,fat:76}};
 function loadState(){
  try{
   const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}");
-  return {...defaultState,...saved,checks:saved.checks&&typeof saved.checks==="object"?saved.checks:{},nutrition:saved.nutrition&&typeof saved.nutrition==="object"?saved.nutrition:{},checkins:Array.isArray(saved.checkins)?saved.checkins:[],workouts:Array.isArray(saved.workouts)?saved.workouts:[],customExercises:Array.isArray(saved.customExercises)?saved.customExercises:[]};
+  return {...defaultState,...saved,checks:saved.checks&&typeof saved.checks==="object"?saved.checks:{},nutrition:saved.nutrition&&typeof saved.nutrition==="object"?saved.nutrition:{},checkins:Array.isArray(saved.checkins)?saved.checkins:[],workouts:Array.isArray(saved.workouts)?saved.workouts:[],customExercises:Array.isArray(saved.customExercises)?saved.customExercises:[],settings:{...defaultState.settings,...(saved.settings&&typeof saved.settings==="object"?saved.settings:{})}};
  }catch{return {...defaultState};}
 }
 let state=loadState();
@@ -40,6 +40,30 @@ $(".tab.active").tabIndex=0;
 $$(".tab:not(.active)").forEach(button=>button.tabIndex=-1);
 function renderChecks(){const checks=state.checks[todayKey()]||{};$$("[data-check]").forEach(input=>input.checked=!!checks[input.dataset.check]);const count=Object.values(checks).filter(Boolean).length;$("#check-count").textContent=count+" / 5";}
 $("[data-check]").forEach(input=>input.addEventListener("change",()=>{state.checks[todayKey()]={...(state.checks[todayKey()]||{}),[input.dataset.check]:input.checked};if(saveState())renderChecks();else $("#check-count").textContent="NOT SAVED";}));
+function renderSettings(){
+ const s=state.settings||defaultState.settings;
+ $("#setting-start-weight").value=s.startWeight;$("#setting-waist").value=s.waist;
+ $("#setting-calories").value=s.calories;$("#setting-protein").value=s.protein;
+ $("#setting-carbs").value=s.carbs;$("#setting-fat").value=s.fat;
+ $("#dash-start-weight").innerHTML=Number(s.startWeight).toFixed(1)+' <small>kg</small>';
+ $("#dash-waist").innerHTML=Number(s.waist).toFixed(1)+' <small>cm</small>';
+ $("#dash-calories").textContent=Number(s.calories).toLocaleString();
+ $("#dash-protein").innerHTML=Number(s.protein).toLocaleString()+' <small>g</small>';
+ $("#macro-calories").textContent=Number(s.calories).toLocaleString();
+ $("#macro-protein").textContent=Number(s.protein)+'g';$("#macro-carbs").textContent=Number(s.carbs)+'g';$("#macro-fat").textContent=Number(s.fat)+'g';
+}
+$("#settings-form").addEventListener("submit",event=>{
+ event.preventDefault();
+ const fields={startWeight:[30,300],waist:[40,200],calories:[500,10000],protein:[0,1000],carbs:[0,1000],fat:[0,1000]},next={};
+ for(const [key,[min,max]] of Object.entries(fields)){
+  const value=Number($("#setting-"+key).value);
+  if(!Number.isFinite(value)||value<min||value>max){$("#settings-message").textContent="Please enter valid values for every field.";return;}
+  next[key]=value;
+ }
+ const previous=state.settings;state.settings=next;
+ if(saveState()){$("#settings-message").textContent="Programme settings saved on this browser.";renderSettings();}
+ else{state.settings=previous;$("#settings-message").textContent="Unable to save. Check browser storage settings.";}
+});
 function renderNutrition(){const data=state.nutrition[todayKey()]||{};["calories","protein","carbs","fat"].forEach(key=>$("#"+key).value=data[key]??"");}
 $("#nutrition-form").addEventListener("submit",event=>{
  event.preventDefault();
@@ -192,9 +216,9 @@ $("#import-backup").addEventListener("change",event=>{
    if(!validateBackup(data))throw new Error("The file does not contain valid WESTETHICS backup data.");
    if(!confirm("Restore this backup? It will replace the data currently stored in this browser."))return;
    const previous=state;
-   state={checks:data.checks,nutrition:data.nutrition,checkins:data.checkins,workouts:data.workouts,customExercises:data.customExercises};
+   state={checks:data.checks,nutrition:data.nutrition,checkins:data.checkins,workouts:data.workouts,customExercises:data.customExercises,settings:data.settings&&typeof data.settings==="object"?data.settings:defaultState.settings};
    if(!saveState()){state=previous;throw new Error("The backup could not be saved to browser storage.");}
-   renderChecks();renderNutrition();renderHistory();
+   renderChecks();renderNutrition();renderHistory();renderSettings();
    $("#checkin-message").textContent="Backup restored successfully.";
   }catch(error){$("#checkin-message").textContent=error.message||"Unable to read this backup file.";}
   finally{event.target.value="";}
