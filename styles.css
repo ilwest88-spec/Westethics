@@ -36,3 +36,10 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .custom-exercise-row{display:flex;gap:10px;margin:12px 0;max-width:500px}
 .custom-exercise-row input{flex:1;min-width:0;background:#090909;border:1px solid #393327;color:var(--text);padding:11px;font:13px var(--font)}
 @media(max-width:420px){.custom-exercise-row{flex-direction:column}.inline-log-actions>*{flex:1}.exercise-log-head{flex-direction:column}}
+
+/* Editable programme targets */
+.target-settings{margin-top:16px}
+.settings-form{grid-template-columns:repeat(3,minmax(0,1fr))}
+.settings-form .primary-btn{grid-column:1/-1}
+@media(max-width:620px){.settings-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:390px){.settings-form{grid-template-columns:1fr}}
