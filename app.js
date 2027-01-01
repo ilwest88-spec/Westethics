@@ -145,6 +145,40 @@ $("#save-workout").addEventListener("click",()=>{
  if(saved){renderRecommendation();renderWorkoutHistory();$("#workout-message").textContent="Session saved. Your next-session recommendation has been updated.";}
  else $("#workout-message").textContent="Unable to save. Check browser storage settings.";
 });
+function isPlainObject(value){return value!==null&&typeof value==="object"&&!Array.isArray(value);}
+function validateBackup(data){
+ if(!isPlainObject(data)||!isPlainObject(data.checks)||!isPlainObject(data.nutrition)||!Array.isArray(data.checkins)||!Array.isArray(data.workouts)||!Array.isArray(data.customExercises))return false;
+ if(!data.customExercises.every(name=>typeof name==="string"&&name.trim().length>0&&name.length<=80))return false;
+ if(!data.checkins.every(item=>isPlainObject(item)&&/^\\d{4}-\\d{2}-\\d{2}$/.test(item.date)&&Number.isInteger(item.week)&&item.week>=1&&item.week<=12&&Number.isFinite(item.weight)&&item.weight>=30&&item.weight<=300&&(item.waist===null||Number.isFinite(item.waist))))return false;
+ if(!data.workouts.every(item=>isPlainObject(item)&&typeof item.exercise==="string"&&/^\\d{4}-\\d{2}-\\d{2}$/.test(item.date)&&Array.isArray(item.sets)&&item.sets.length>0&&item.sets.every(set=>isPlainObject(set)&&Number.isFinite(set.weight)&&set.weight>0&&Number.isInteger(set.reps)&&set.reps>=1&&set.reps<=100&&Number.isInteger(set.rir)&&set.rir>=0&&set.rir<=5)))return false;
+ return Object.values(data.nutrition).every(day=>isPlainObject(day)&&["calories","protein","carbs","fat"].every(key=>Number.isFinite(day[key])&&day[key]>=0));
+}
+$("#export-backup").addEventListener("click",()=>{
+ const backup={format:"WESTETHICS-backup",version:1,exportedAt:new Date().toISOString(),...state};
+ const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),link=document.createElement("a");
+ link.href=url;link.download="westethics-backup-"+todayKey()+".json";document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
+ $("#checkin-message").textContent="Backup downloaded. Keep it somewhere safe.";
+});
+$("#import-backup").addEventListener("change",event=>{
+ const file=event.target.files?.[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const data=JSON.parse(String(reader.result));
+   if(!validateBackup(data))throw new Error("The file does not contain valid WESTETHICS backup data.");
+   if(!confirm("Restore this backup? It will replace the data currently stored in this browser."))return;
+   const previous=state;
+   state={checks:data.checks,nutrition:data.nutrition,checkins:data.checkins,workouts:data.workouts,customExercises:data.customExercises};
+   if(!saveState()){state=previous;throw new Error("The backup could not be saved to browser storage.");}
+   renderChecks();renderNutrition();renderHistory();renderExerciseOptions();
+   $("#checkin-message").textContent="Backup restored successfully.";
+  }catch(error){$("#checkin-message").textContent=error.message||"Unable to read this backup file.";}
+  finally{event.target.value="";}
+ };
+ reader.onerror=()=>{$("#checkin-message").textContent="Unable to read the selected file.";event.target.value="";};
+ reader.readAsText(file);
+});
 $("#workout-date").value=todayKey();$("#workout-date").max=todayKey();
 renderExerciseOptions();
 renderChecks();renderNutrition();renderHistory();
