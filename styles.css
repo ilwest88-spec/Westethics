@@ -67,3 +67,9 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .metric-card strong[data-edit-setting]::after{content:" ✎";display:inline-block;font:16px Arial,sans-serif;color:var(--gold2);opacity:1;vertical-align:middle}
 .metric-card{cursor:pointer}
 .metric-card .inline-setting-input{min-width:110px;min-height:48px;box-sizing:border-box}
+
+/* Tap the exercise name itself to open its set logger */
+.exercise-name-trigger{display:inline-block;cursor:pointer;touch-action:manipulation;border-bottom:1px dashed #8a7040;padding:5px 3px 6px 0;color:inherit;font-weight:600}
+.exercise-name-trigger::after{content:"  ✎";font:12px Arial,sans-serif;color:var(--gold2);opacity:.95}
+.exercise-name-trigger:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+.exercise-log-host{width:100%;box-sizing:border-box}
