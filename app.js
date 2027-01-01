@@ -69,12 +69,20 @@ function startInlineSettingEdit(display){
  input.addEventListener("blur",()=>finish(true));
 }
 function bindDashboardEditors(){
- $$("[data-edit-setting]").forEach(display=>{
-  display.addEventListener("click",event=>{
-   event.stopPropagation();
+ // Make the whole metric tile a reliable tap target, not just the small number.
+ $("#today .metric-card, #nutrition .macro-card").forEach(card=>{
+  const display=card.querySelector("[data-edit-setting]");
+  if(!display)return;
+  card.classList.add("editable-metric");
+  card.setAttribute("role","button");
+  card.setAttribute("tabindex","0");
+  card.setAttribute("aria-label","Edit "+display.dataset.editSetting);
+  card.addEventListener("click",event=>{
+   if(event.target.closest("input"))return;
    if(!display.querySelector("input"))startInlineSettingEdit(display);
   });
-  display.addEventListener("keydown",event=>{
+  card.addEventListener("keydown",event=>{
+   if(event.target!==card)return;
    if(event.key==="Enter"||event.key===" "){event.preventDefault();if(!display.querySelector("input"))startInlineSettingEdit(display);}
   });
  });
