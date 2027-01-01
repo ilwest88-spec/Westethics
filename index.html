@@ -64,20 +64,10 @@
         <article class="panel workout"><div class="workout-top"><span class="day">WEDNESDAY</span><span class="gold-tag">LOWER BODY</span></div><h3>Lower strength + core</h3><ul><li>Squat or leg press <b>4 × 6–10</b></li><li>Romanian deadlift <b>3 × 8–10</b></li><li>Split squat <b>3 × 8–10 / leg</b></li><li>Leg curl <b>3 × 10–15</b></li><li>Calf raise <b>3 × 12–15</b></li><li>Plank + dead bug <b>3 rounds</b></li></ul></article>
         <article class="panel workout"><div class="workout-top"><span class="day">FRIDAY</span><span class="gold-tag">FULL BODY</span></div><h3>Full-body volume</h3><ul><li>Trap-bar deadlift <b>3 × 5–8</b></li><li>DB shoulder press <b>3 × 8–10</b></li><li>Seated cable row <b>3 × 10–12</b></li><li>Goblet squat <b>3 × 10–12</b></li><li>Chest fly <b>2 × 12–15</b></li><li>Arms finisher <b>2 rounds</b></li></ul></article>
       </div>
-      <article class="panel workout-logger">
-        <div class="panel-head"><div><p class="eyebrow">PROGRESSIVE OVERLOAD TRACKER</p><h3>Log your working sets</h3></div><span class="gold-tag">LIVE TRAINING LOG</span></div>
-        <p class="logger-intro">Record the actual weight, reps and reps in reserve for every set. Your next-session targets update from your training history.</p>
-        <div class="logger-controls">
-          <label>Exercise<select id="exercise-select"></select></label>
-          <label>Session date<input type="date" id="workout-date"></label>
-          <label class="custom-exercise">Add exercise<input type="text" id="custom-exercise" placeholder="e.g. Hack squat"></label>
-          <button class="secondary-btn" id="add-exercise" type="button">ADD EXERCISE</button>
-        </div>
-        <div id="exercise-guidance" class="recommendation" aria-live="polite"></div>
-        <div class="set-table-wrap"><table class="set-table"><thead><tr><th>SET</th><th>WEIGHT (KG)</th><th>REPS</th><th>RIR</th><th></th></tr></thead><tbody id="set-rows"></tbody></table></div>
-        <div class="logger-actions"><button class="secondary-btn" id="add-set" type="button">+ ADD SET</button><button class="primary-btn" id="save-workout" type="button">SAVE EXERCISE SESSION</button></div>
-        <p class="form-message" id="workout-message" role="status"></p>
-        <div class="workout-history"><div class="panel-head"><h3>Recent exercise history</h3><span class="small-muted">Saved on this device</span></div><div id="workout-history-list" class="workout-history-list"></div></div>
+      <article class="panel custom-exercise-panel">
+        <div class="panel-head"><div><p class="eyebrow">PERSONALISE YOUR PLAN</p><h3>Add another exercise</h3></div><span class="gold-tag">INLINE LOGGING</span></div>
+        <div class="custom-exercise-row"><input type="text" id="custom-exercise" placeholder="e.g. Hack squat" aria-label="Custom exercise name"><button class="secondary-btn" id="add-exercise" type="button">ADD TO TRAINING</button></div>
+        <p class="small-muted">Each exercise now has its own weight, reps and RIR tracker directly underneath it.</p>
       </article>
       <div class="two-col training-extra"><article class="panel"><p class="eyebrow">CONDITIONING</p><h3>Zone 2 cardio</h3><p>2 sessions per week, 25–40 minutes. Choose incline walking, bike, rower or another sustainable option. Keep the effort conversational.</p></article><article class="panel"><p class="eyebrow">DAILY MOVEMENT</p><h3>Build your steps</h3><p>Current baseline: 5,000–8,000 steps. Build gradually towards a consistent 8,000–10,000 where recovery and schedule allow.</p></article></div>
     </section>
