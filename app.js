@@ -40,6 +40,16 @@ $(".tab.active").tabIndex=0;
 $$(".tab:not(.active)").forEach(button=>button.tabIndex=-1);
 function renderChecks(){const checks=state.checks[todayKey()]||{};$$("[data-check]").forEach(input=>input.checked=!!checks[input.dataset.check]);const count=Object.values(checks).filter(Boolean).length;$("#check-count").textContent=count+" / 5";}
 $$("[data-check]").forEach(input=>input.addEventListener("change",()=>{state.checks[todayKey()]={...(state.checks[todayKey()]||{}),[input.dataset.check]:input.checked};if(saveState())renderChecks();else $("#check-count").textContent="NOT SAVED";}));
+const MEAL_PLAN_REFERENCE_WEIGHT=93;
+function targetsForStartingWeight(weight){
+ const ratio=Number(weight)/MEAL_PLAN_REFERENCE_WEIGHT;
+ return {
+  calories:Math.round((2150*ratio)/50)*50,
+  protein:Math.round(190*ratio),
+  carbs:Math.round(200*ratio),
+  fat:Math.round(65*ratio)
+ };
+}
 function renderSettings(){
  const s=state.settings||defaultState.settings;
  $("#dash-start-weight").innerHTML=Number(s.startWeight).toFixed(1)+' <small>kg</small>';
@@ -48,6 +58,7 @@ function renderSettings(){
  $("#dash-protein").innerHTML=Number(s.protein).toLocaleString()+' <small>g</small>';
  $("#macro-calories").textContent=Number(s.calories).toLocaleString();
  $("#macro-protein").textContent=Number(s.protein)+'g';$("#macro-carbs").textContent=Number(s.carbs)+'g';$("#macro-fat").textContent=Number(s.fat)+'g';
+ renderMealPlanPortions();
 }
 const settingLimits={startWeight:[30,300,0.1],waist:[40,200,0.5],calories:[500,10000,1],protein:[0,1000,1],carbs:[0,1000,1],fat:[0,1000,1]};
 function startInlineSettingEdit(display){
@@ -60,10 +71,12 @@ function startInlineSettingEdit(display){
   if(finished)return;finished=true;
   const value=Number(input.value);
   if(save&&input.value.trim()!==""&&Number.isFinite(value)&&value>=min&&value<=max){
-   const previous=state.settings[key];state.settings[key]=value;
-   if(!saveState())state.settings[key]=previous;
+   const previous={...state.settings};state.settings[key]=value;
+   if(key==="startWeight")Object.assign(state.settings,targetsForStartingWeight(value));
+   if(!saveState())state.settings=previous;
   }
   renderSettings();
+  renderNutrition();
  };
  input.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();finish(true);}if(event.key==="Escape"){event.preventDefault();finish(false);}});
  input.addEventListener("blur",()=>finish(true));
@@ -193,6 +206,44 @@ async function searchFoodDatabase(){
  }
 }
 
+function renderMealPlanPortions(){
+ const ratio=(Number(state.settings.startWeight)||MEAL_PLAN_REFERENCE_WEIGHT)/MEAL_PLAN_REFERENCE_WEIGHT;
+ const incrementFor=key=>key==="whey"?1:key==="almondMilk"?5:key==="oliveOil"?1:key==="riceCakes"?1:5;
+ document.querySelectorAll(".meal-plan-panel [data-preset-food]").forEach(button=>{
+  const key=button.dataset.presetFood;
+  if(!button.dataset.baseGrams)button.dataset.baseGrams=button.dataset.presetGrams;
+  const base=Number(button.dataset.baseGrams);
+  if(!Number.isFinite(base))return;
+  const increment=incrementFor(key);
+  const grams=Math.max(increment,Math.round(base*ratio/increment)*increment);
+  button.dataset.presetGrams=String(grams);
+  const li=button.closest("li");
+  if(li){
+   if(!li.dataset.baseLabel){
+    const textNode=[...li.childNodes].find(node=>node.nodeType===Node.TEXT_NODE);
+    li.dataset.baseLabel=textNode?textNode.textContent.trim():"";
+   }
+   let label=li.dataset.baseLabel;
+   if(key==="banana")label=Math.max(1,Math.round(grams/120))+" banana ("+grams+" g)";
+   else if(key==="eggs")label=Math.max(1,Math.round(grams/50))+" boiled eggs (about "+grams+" g edible portion)";
+   else if(key==="riceCakes")label=Math.max(1,Math.round(grams/9))+" plain rice cakes (about "+grams+" g)";
+   else label=label.replace(/^\d+(?:\.\d+)?\s*(?:g|ml)/i,grams+" "+(key==="almondMilk"?"ml":"g"));
+   const textNode=[...li.childNodes].find(node=>node.nodeType===Node.TEXT_NODE);
+   if(textNode)textNode.textContent=" "+label+" ";
+  }
+  const unit=key==="almondMilk"?"ML":"G";
+  let amount=grams;
+  if(key==="banana")amount=Math.max(1,Math.round(grams/120))+" BANANA"+(Math.round(grams/120)===1?"":"S");
+  if(key==="eggs")amount=Math.max(1,Math.round(grams/50))+" EGGS";
+  if(key==="riceCakes")amount=Math.max(1,Math.round(grams/9))+" CAKES";
+  button.textContent="ADD "+amount+(typeof amount==="number"?" "+unit:"");
+ });
+ const footnote=document.querySelector(".meal-plan-footnote");
+ if(footnote){
+  const t=state.settings;
+  footnote.textContent="Daily targets: "+Number(t.calories).toLocaleString()+" kcal, "+t.protein+" g protein, "+t.carbs+" g carbohydrates and "+t.fat+" g fat. Ingredient portions are scaled from the 93 kg reference plan in proportion to your starting weight. Cooked weights are used for chicken, rice, beef and potatoes. Quick-add nutrition is estimated per ingredient and may differ by brand, cut and cooking method.";
+ }
+}
 const mealPlanFoods={
  whey:{name:"Whey protein (estimate)",calories:400,protein:80,carbs:8,fat:6},
  almondMilk:{name:"Unsweetened almond milk (estimate)",calories:15,protein:0.5,carbs:0.3,fat:1.2},
