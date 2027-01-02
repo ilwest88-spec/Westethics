@@ -238,6 +238,16 @@ function renderMealPlanPortions(){
   if(key==="riceCakes")amount=Math.max(1,Math.round(grams/9))+" CAKES";
   button.textContent="ADD "+amount+(typeof amount==="number"?" "+unit:"");
  });
+ document.querySelectorAll(".meal-plan-panel .meal-note").forEach(note=>{
+  if(!note.dataset.baseNote)note.dataset.baseNote=note.textContent;
+  const match=note.dataset.baseNote.match(/Approx\.\s*(\d+)–(\d+)\s*kcal\s*·\s*(\d+)\s*g protein/i);
+  if(match){
+   const low=Math.round(Number(match[1])*ratio/5)*5;
+   const high=Math.round(Number(match[2])*ratio/5)*5;
+   const protein=Math.round(Number(match[3])*ratio);
+   note.textContent="Approx. "+low+"–"+high+" kcal · "+protein+" g protein.";
+  }
+ });
  const footnote=document.querySelector(".meal-plan-footnote");
  if(footnote){
   const t=state.settings;
