@@ -3,11 +3,11 @@ const todayKey = () => {
  const now = new Date();
  return [now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
 };
-const defaultState = {checks:{},nutrition:{},foodLogs:{},checkins:[],workouts:[],customExercises:[],settings:{startWeight:93,waist:100,calories:2150,protein:190,carbs:200,fat:65}};
+const defaultState = {checks:{},nutrition:{},foodLogs:{},checkins:[],workouts:[],customExercises:[],nutritionBaseline:null,nutritionAdjustment:{level:0,lastAdjustedDate:""},settings:{startWeight:93,waist:100,calories:2150,protein:190,carbs:200,fat:65}};
 function loadState(){
  try{
   const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}");
-  return {...defaultState,...saved,checks:saved.checks&&typeof saved.checks==="object"?saved.checks:{},nutrition:saved.nutrition&&typeof saved.nutrition==="object"?saved.nutrition:{},foodLogs:saved.foodLogs&&typeof saved.foodLogs==="object"?saved.foodLogs:{},checkins:Array.isArray(saved.checkins)?saved.checkins:[],workouts:Array.isArray(saved.workouts)?saved.workouts:[],customExercises:Array.isArray(saved.customExercises)?saved.customExercises:[],settings:{...defaultState.settings,...(saved.settings&&typeof saved.settings==="object"?saved.settings:{})}};
+  return {...defaultState,...saved,checks:saved.checks&&typeof saved.checks==="object"?saved.checks:{},nutrition:saved.nutrition&&typeof saved.nutrition==="object"?saved.nutrition:{},foodLogs:saved.foodLogs&&typeof saved.foodLogs==="object"?saved.foodLogs:{},checkins:Array.isArray(saved.checkins)?saved.checkins:[],workouts:Array.isArray(saved.workouts)?saved.workouts:[],customExercises:Array.isArray(saved.customExercises)?saved.customExercises:[],nutritionBaseline:saved.nutritionBaseline&&typeof saved.nutritionBaseline==="object"?saved.nutritionBaseline:null,nutritionAdjustment:saved.nutritionAdjustment&&typeof saved.nutritionAdjustment==="object"?saved.nutritionAdjustment:{...defaultState.nutritionAdjustment},settings:{...defaultState.settings,...(saved.settings&&typeof saved.settings==="object"?saved.settings:{})}};
  }catch{return {...defaultState};}
 }
 let state=loadState();
@@ -40,15 +40,40 @@ $(".tab.active").tabIndex=0;
 $$(".tab:not(.active)").forEach(button=>button.tabIndex=-1);
 function renderChecks(){const checks=state.checks[todayKey()]||{};$$("[data-check]").forEach(input=>input.checked=!!checks[input.dataset.check]);const count=Object.values(checks).filter(Boolean).length;$("#check-count").textContent=count+" / 5";}
 $$("[data-check]").forEach(input=>input.addEventListener("change",()=>{state.checks[todayKey()]={...(state.checks[todayKey()]||{}),[input.dataset.check]:input.checked};if(saveState())renderChecks();else $("#check-count").textContent="NOT SAVED";}));
-const MEAL_PLAN_REFERENCE_WEIGHT=93;
-function targetsForStartingWeight(weight){
- const ratio=Number(weight)/MEAL_PLAN_REFERENCE_WEIGHT;
- return {
-  calories:Math.round((2150*ratio)/50)*50,
-  protein:Math.round(190*ratio),
-  carbs:Math.round(200*ratio),
-  fat:Math.round(65*ratio)
- };
+function ensureNutritionBaseline(){
+ if(!state.nutritionBaseline){
+  state.nutritionBaseline={calories:Number(state.settings.calories)||2150,protein:Number(state.settings.protein)||190,carbs:Number(state.settings.carbs)||200,fat:Number(state.settings.fat)||65};
+  saveState();
+ }
+ if(!state.nutritionAdjustment)state.nutritionAdjustment={level:0,lastAdjustedDate:""};
+}
+ensureNutritionBaseline();
+function targetsForAdjustment(level){
+ const baseline=state.nutritionBaseline;
+ const calories=Math.max(1500,baseline.calories-level*150);
+ const fat=Math.max(50,baseline.fat-level*5);
+ const protein=baseline.protein;
+ const carbs=Math.max(100,Math.round((calories-protein*4-fat*9)/4));
+ return {calories:Math.round(calories),protein,carbs,fat};
+}
+function assessWeeklyWeightTrend(){
+ const items=sortedCheckins();
+ if(items.length<3)return {adjusted:false,reason:"Keep the current targets while more weekly weigh-ins are collected."};
+ const last=items.slice(-3);
+ const changes=[(last[1].weight-last[0].weight)/last[0].weight*100,(last[2].weight-last[1].weight)/last[1].weight*100];
+ const stalled=changes.every(change=>change>=-0.2);
+ if(!stalled)return {adjusted:false,reason:"Weight is trending down. Current calories and macros stay unchanged."};
+ const lastAdjusted=state.nutritionAdjustment.lastAdjustedDate;
+ if(lastAdjusted){
+  const days=(new Date(last[2].date+"T12:00:00")-new Date(lastAdjusted+"T12:00:00"))/86400000;
+  if(days<14)return {adjusted:false,reason:"A calorie adjustment was made recently. Hold these targets for at least 14 days before reassessing."};
+ }
+ const nextLevel=(Number(state.nutritionAdjustment.level)||0)+1;
+ const nextTargets=targetsForAdjustment(nextLevel);
+ if(nextTargets.calories===Number(state.settings.calories))return {adjusted:false,reason:"The minimum calorie target has been reached. Do not reduce it further automatically."};
+ state.nutritionAdjustment={level:nextLevel,lastAdjustedDate:last[2].date};
+ Object.assign(state.settings,nextTargets);
+ return {adjusted:true,reason:"Two consecutive weekly check-ins show a plateau or gain. Daily target reduced by approximately 150 kcal; protein is maintained."};
 }
 function renderSettings(){
  const s=state.settings||defaultState.settings;
@@ -72,7 +97,7 @@ function startInlineSettingEdit(display){
   const value=Number(input.value);
   if(save&&input.value.trim()!==""&&Number.isFinite(value)&&value>=min&&value<=max){
    const previous={...state.settings};state.settings[key]=value;
-   if(key==="startWeight")Object.assign(state.settings,targetsForStartingWeight(value));
+   
    if(!saveState())state.settings=previous;
   }
   renderSettings();
@@ -207,7 +232,10 @@ async function searchFoodDatabase(){
 }
 
 function renderMealPlanPortions(){
- const ratio=(Number(state.settings.startWeight)||MEAL_PLAN_REFERENCE_WEIGHT)/MEAL_PLAN_REFERENCE_WEIGHT;
+ const baseline=state.nutritionBaseline||{carbs:200,fat:65};
+ const carbRatio=Math.min(1,Number(state.settings.carbs)/Math.max(1,Number(baseline.carbs)));
+ const fatRatio=Math.min(1,Number(state.settings.fat)/Math.max(1,Number(baseline.fat)));
+ const ratioFor=key=>["banana","rice","potatoes","riceCakes"].includes(key)?carbRatio:key==="oliveOil"?fatRatio:1;
  const incrementFor=key=>key==="whey"?1:key==="almondMilk"?5:key==="oliveOil"?1:key==="riceCakes"?1:5;
  document.querySelectorAll(".meal-plan-panel [data-preset-food]").forEach(button=>{
   const key=button.dataset.presetFood;
@@ -215,7 +243,7 @@ function renderMealPlanPortions(){
   const base=Number(button.dataset.baseGrams);
   if(!Number.isFinite(base))return;
   const increment=incrementFor(key);
-  const grams=Math.max(increment,Math.round(base*ratio/increment)*increment);
+  const grams=Math.max(increment,Math.round(base*ratioFor(key)/increment)*increment);
   button.dataset.presetGrams=String(grams);
   const li=button.closest("li");
   if(li){
@@ -242,16 +270,16 @@ function renderMealPlanPortions(){
   if(!note.dataset.baseNote)note.dataset.baseNote=note.textContent;
   const match=note.dataset.baseNote.match(/Approx\.\s*(\d+)–(\d+)\s*kcal\s*·\s*(\d+)\s*g protein/i);
   if(match){
-   const low=Math.round(Number(match[1])*ratio/5)*5;
-   const high=Math.round(Number(match[2])*ratio/5)*5;
-   const protein=Math.round(Number(match[3])*ratio);
+   const low=Math.round(Number(match[1])*(Number(state.settings.calories)/Math.max(1,Number((state.nutritionBaseline||{}).calories)||2150))/5)*5;
+   const high=Math.round(Number(match[2])*(Number(state.settings.calories)/Math.max(1,Number((state.nutritionBaseline||{}).calories)||2150))/5)*5;
+   const protein=Math.round(Number(match[3]));
    note.textContent="Approx. "+low+"–"+high+" kcal · "+protein+" g protein.";
   }
  });
  const footnote=document.querySelector(".meal-plan-footnote");
  if(footnote){
   const t=state.settings;
-  footnote.textContent="Daily targets: "+Number(t.calories).toLocaleString()+" kcal, "+t.protein+" g protein, "+t.carbs+" g carbohydrates and "+t.fat+" g fat. Ingredient portions are scaled from the 93 kg reference plan in proportion to your starting weight. Cooked weights are used for chicken, rice, beef and potatoes. Quick-add nutrition is estimated per ingredient and may differ by brand, cut and cooking method.";
+  footnote.textContent="Daily targets: "+Number(t.calories).toLocaleString()+" kcal, "+t.protein+" g protein, "+t.carbs+" g carbohydrates and "+t.fat+" g fat. Starting weight is kept as your original reference. Weekly weigh-ins control adjustments: carbohydrate and fat portions change only after a confirmed plateau or repeated gain; protein portions stay steady. Cooked weights are used for chicken, rice, beef and potatoes. Quick-add nutrition is estimated per ingredient and may differ by brand, cut and cooking method.";
  }
 }
 const mealPlanFoods={
@@ -402,8 +430,9 @@ $("#progress-form").addEventListener("submit",event=>{
  const existing=state.checkins.findIndex(item=>item.date===date);
  const item={id:existing>=0?state.checkins[existing].id:Date.now(),date,week,weight,waist};
  if(existing>=0)state.checkins[existing]=item;else state.checkins.push(item);
- const saved=saveState();renderHistory();
- $("#checkin-message").textContent=saved?(existing>=0?"That date's weigh-in was updated.":"Weekly weigh-in saved. Your change has been calculated."):"Unable to save. Check browser storage settings.";
+ const trendResult=assessWeeklyWeightTrend();
+ const saved=saveState();renderHistory();renderSettings();renderNutrition();
+ $("#checkin-message").textContent=saved?(existing>=0?"That date's weigh-in was updated. ": "Weekly weigh-in saved. ")+trendResult.reason:"Unable to save. Check browser storage settings.";
  if(saved){$("#weight").value="";$("#waist").value="";$("#week").value=Math.min(12,week+1);$("#checkin-date").value=todayKey();}
 });
 
@@ -544,7 +573,7 @@ $("#import-backup").addEventListener("change",event=>{
    if(!validateBackup(data))throw new Error("The file does not contain valid WESTETHICS backup data.");
    if(!confirm("Restore this backup? It will replace the data currently stored in this browser."))return;
    const previous=state;
-   state={checks:data.checks,nutrition:data.nutrition,checkins:data.checkins,workouts:data.workouts,customExercises:data.customExercises,foodLogs:data.foodLogs&&typeof data.foodLogs==="object"?data.foodLogs:{},settings:data.settings&&typeof data.settings==="object"?data.settings:defaultState.settings};
+   state={checks:data.checks,nutrition:data.nutrition,checkins:data.checkins,workouts:data.workouts,customExercises:data.customExercises,foodLogs:data.foodLogs&&typeof data.foodLogs==="object"?data.foodLogs:{},nutritionBaseline:data.nutritionBaseline&&typeof data.nutritionBaseline==="object"?data.nutritionBaseline:null,nutritionAdjustment:data.nutritionAdjustment&&typeof data.nutritionAdjustment==="object"?data.nutritionAdjustment:{level:0,lastAdjustedDate:""},settings:data.settings&&typeof data.settings==="object"?data.settings:defaultState.settings};ensureNutritionBaseline();
    if(!saveState()){state=previous;throw new Error("The backup could not be saved to browser storage.");}
    renderChecks();renderNutrition();renderHistory();renderSettings();
    $("#checkin-message").textContent="Backup restored successfully.";
